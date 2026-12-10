@@ -1,6 +1,14 @@
 # Сервер. Отправка сообщений
 
-Сообщения — шина взаимодействия плагинов и ядра UniServer. Имя имеет вид `ИмяПлагина.ИмяСообщения`; в Scripts* команду почти всегда собирают как `PluginName + '.Command'`. У сообщения есть `Value` (`Variant`), опциональный `Blob`, метка времени и признак устаревания. `NewMessage` / `NewMessageEx` создают объект; `PostMsg` ставит в очередь асинхронно; `SendMsg` ждёт обработки до `Timeout` мс и возвращает поле `Result`. В cmd-скриптах ответ кладут в `Msg.Result`. Через эту же шину уходят операции журналов (`Journal.Operation`).
+Сообщения — шина взаимодействия плагинов и ядра UniServer.
+Имя сообщения имеет вид `ИмяПлагина.ИмяСообщения`;
+в Scripts* команду почти всегда собирают как `PluginName + '.Command'`.
+У сообщения есть `Value` (`Variant`), опциональный `Blob`, метка времени и признак устаревания.
+`NewMessage` / `NewMessageEx` создают объект с данными сообщения;
+`PostMsg` ставит в очередь асинхронно;
+`SendMsg` ждёт обработки до `Timeout` мс и возвращает поле `Result`.
+В Конструкторе в cmd-скриптах ответ кладут в `Msg.Result`.
+Через эту же шину уходят операции Универсальных журналов.
 
 <a id="newmessage"></a>
 
@@ -16,12 +24,12 @@ function NewMessage(MsgName: String; Value: Variant): Variant
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `MsgName` | `String` | имя сообщения вида `ИмяПлагина.ИмяСообщения` (по PluginAPI_desc.odt) |
-| `Value` | `Variant` | полезная нагрузка сообщения (тип Variant по RTTI) |
+| `MsgName` | `String` | Имя сообщения вида `ИмяПлагина.ИмяСообщения` |
+| `Value` | `Variant` | Данные сообщения |
 
 ## Описание
 
-Возвращает новый объект сообщения с именем и полезной нагрузкой `Value`.
+Возвращает новый объект сообщения с именем и данными `Value`.
 
 > **Особенности:** Имя сообщения имеет вид `ИмяПлагина.ИмяСообщения`.
 
@@ -30,9 +38,9 @@ function NewMessage(MsgName: String; Value: Variant): Variant
 
 ```pascal
 var
-  LMsg: Variant;             // сообщение
+  LMsg: Variant; // объект сообщения
 begin
-  LMsg := NewMessage('Camera1.FrameJpg', ''); // создать сообщение по имени
+  LMsg := NewMessage('Camera1.GetFrameJpg', ''); // создать сообщение по имени
 end
 ```
 
@@ -56,15 +64,15 @@ function NewMessageEx(MsgName: String; Value: Variant; Blob, CurrentUser: Varian
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `MsgName` | `String` | имя сообщения вида `ИмяПлагина.ИмяСообщения` (по PluginAPI_desc.odt) |
-| `Value` | `Variant` | полезная нагрузка сообщения (`Variant`, по PluginAPI_desc.odt / RTTI) |
-| `Blob` | `Variant` | двоичные данные сообщения (`IBlob` / `TIBlob`, по PluginAPI_desc.odt) |
-| `CurrentUser` | `Variant` | пользователь, от имени которого создаётся сообщение (`IUser` / `TIUser`, по TLB) |
-| `Timeout` | `Integer` | таймаут сообщения в миллисекундах (по RTTI / TLB) |
+| `MsgName` | `String` | Имя сообщения вида `ИмяПлагина.ИмяСообщения` |
+| `Value` | `Variant` | Данные сообщения (`Variant`) |
+| `Blob` | `Variant` | Двоичные данные сообщения (`IBlob`) |
+| `CurrentUser` | `Variant` | Пользователь, от имени которого создаётся сообщение (`IUser`) |
+| `Timeout` | `Integer` | Таймаут доставки сообщения в миллисекундах |
 
 ## Описание
 
-Возвращает новый объект сообщения с Blob, пользователем и таймаутом.
+Возвращает новый объект сообщения с `Value`, `Blob`, пользователем и таймаутом.
 
 > **Особенности:** Имя сообщения имеет вид `ИмяПлагина.ИмяСообщения`.
 
@@ -75,8 +83,8 @@ function NewMessageEx(MsgName: String; Value: Variant; Blob, CurrentUser: Varian
 var
   LMsg: Variant;
 begin
-  // Blob/User/Timeout — по сигнатуре RTTI; точная семантика полей требует дополнения тимлида
-  LMsg := NewMessageEx('Camera1.FrameJpg', '', Null, Null, 0);
+  // Blob/User/Timeout
+  LMsg := NewMessageEx('Camera1.GetFrameJpg', '', Null, Null, 0);
 end
 ```
 
@@ -93,20 +101,20 @@ _Источники сведений:_ `Материалы для докумен
 ## Синтаксис
 
 ```pascal
-function PostMsg(Msg: Variant): Boolean
+procedure PostMsg(Msg: Variant);
 ```
 
 ## Параметры
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Msg` | `Variant` | сообщение для асинхронной постановки в очередь (по PluginAPI_desc.odt) |
+| `Msg` | `Variant` | Объект сообщения для асинхронной постановки в очередь |
 
 ## Описание
 
 Ставит сообщение в очередь асинхронно без ожидания ответа.
 
-> **Особенности:** Постановка в очередь выполняется асинхронно; возвращает `False`, если обработчиков нет. Асинхронная постановка в очередь; в Scripts* — FixPhoto, SaveRecord, Enable (fire-and-forget). Глобальная RTTI-процедура `procedure PostMsg` не возвращает значение (в отличие от `TICoreMessages.PostMsg`).
+> **Особенности:** Асинхронная постановка в очередь; в Scripts* — FixPhoto, SaveRecord, Enable (fire-and-forget). Глобальная `PostMsg` не возвращает значение (в отличие от `TICoreMessages.PostMsg`).
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -137,14 +145,14 @@ function SendMsg(Msg: Variant; Timeout: Integer): Variant
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Msg` | `Variant` | сообщение для синхронной отправки (по PluginAPI_desc.odt) |
-| `Timeout` | `Integer` | таймаут ожидания в миллисекундах; `-1` — бесконечное ожидание (по PluginAPI_desc.odt) |
+| `Msg` | `Variant` | Объект сообщения для синхронной отправки |
+| `Timeout` | `Integer` | Таймаут ожидания обработки сообщения, в миллисекундах; `-1` — бесконечное ожидание |
 
 ## Описание
 
 Возвращает поле `Result` сообщения после синхронной обработки подписчиками.
 
-> **Особенности:** Ожидает обработку до `Timeout` мс; `-1` означает бесконечное ожидание. Результат берётся из поля `Result` сообщения. Синхронная отправка; результат — поле `Result` сообщения после ожидания. В cmd-скриптах ответ кладут в `Msg.Result`; снаружи читают значение `SendMsg(...)`.
+> **Особенности:** Ожидает обработку до `Timeout` мс; `-1` означает бесконечное ожидание. Результат берётся из поля `Result` сообщения. Синхронная отправка; результат — поле `Result` сообщения после ожидания. В Конструкторе в cmd-скриптах ответ кладут в `Msg.Result`; снаружи читают значение `SendMsg(...)`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
