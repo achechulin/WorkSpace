@@ -1,6 +1,11 @@
 # Строки и форматирование
 
-Строковый слой API закрывает повседневную обработку текста в PascalScript: регистр, длина, поиск, замена и форматирование. Поиск `Pos` и замена `StringReplace` выполняются без учёта регистра — это нужно учитывать при сравнении кодов, номеров ТС и имён полей. Семейство `Format` / `FormatUtf8` / `FormatJson` / `FormatFloat` собирает строки для логов, HTTP-ответов и JSON. Строковые функции не «знают» о сервере — они готовят данные, которые затем уходят в `ReturnText`, сообщение или поле журнала.
+Строковый слой API закрывает повседневную обработку текста:
+регистр, длина, поиск, замена и форматирование.
+Поиск `Pos` и замена `StringReplace` выполняются без учёта регистра — это нужно учитывать при сравнении кодов,
+номеров ТС и имён полей.
+Семейство `Format` / `FormatUtf8` / `FormatJson` / `FormatFloat` собирает строки для логов, HTTP-ответов и JSON.
+Строковые функции не «знают» о сервере — они готовят данные, которые затем уходят в `ReturnText`, сообщение или поле журнала.
 
 <a id="quotedstr"></a>
 
@@ -16,13 +21,13 @@ function QuotedStr(S: String): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `S` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `S` | `String` | Строка |
 
 ## Описание
 
-Возвращает строку в кавычках Pascal.
+Возвращает строку в кавычках Pascal (или SQL).
 
-> **Особенности:** Возвращает строку в кавычках Pascal.
+> **Особенности:** Возвращает строку в кавычках Pascal (или SQL).
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -56,7 +61,7 @@ function UpperCase(S: String): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `S` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `S` | `String` | Строка |
 
 ## Описание
 
@@ -69,7 +74,8 @@ function UpperCase(S: String): String
 
 ```pascal
 begin
-  DebugLog(UpperCase('abc')); // преобразовать к верхнему регистру
+  DebugLog(UpperCase('abc')); // преобразовать к верхнему регистру:
+                              // ABC
 end
 ```
 
@@ -93,7 +99,7 @@ function LowerCase(S: String): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `S` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `S` | `String` | Строка |
 
 ## Описание
 
@@ -106,7 +112,8 @@ function LowerCase(S: String): String
 
 ```pascal
 begin
-  DebugLog(LowerCase('ABC')); // преобразовать к нижнему регистру
+  DebugLog(LowerCase('ABC')); // преобразовать к нижнему регистру:
+                              // abc
 end
 ```
 
@@ -130,7 +137,7 @@ function Length(S: String): Integer
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `S` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `S` | `String` | Строка |
 
 ## Описание
 
@@ -143,7 +150,8 @@ function Length(S: String): Integer
 
 ```pascal
 begin
-  DebugLog(_ToStr(Length('abc'))); // длина строки
+  DebugLog(Length('abc')); // длина строки:
+                           // 3
 end
 ```
 
@@ -167,21 +175,22 @@ function Pos(SubStr: String; Str: String): Integer
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `SubStr` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `Str` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `SubStr` | `String` | Подстрока для поиска |
+| `Str` | `String` | Строка, в которой ищем |
 
 ## Описание
 
-Возвращает позицию вхождения подстроки или 0, если она не найдена.
+Возвращает позицию вхождения подстроки или 0, если подстрока не найдена.
 
-> **Особенности:** Используется регистронезависимый поиск `PosI`.
+> **Особенности:** Используется регистронезависимый поиск `PosI` из RTL.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(_ToStr(Pos('b', 'abc'))); // позиция подстроки (поиск без учёта регистра)
+  DebugLog(Pos('b', 'abc')); // позиция подстроки (поиск без учёта регистра):
+                             // 2
 end
 ```
 
@@ -205,22 +214,23 @@ function StringReplace(const S, OldPattern, NewPattern: String): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `S` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `OldPattern` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `NewPattern` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `S` | `String` | Исходная строка |
+| `OldPattern` | `String` | Подстрока для поиска |
+| `NewPattern` | `String` | Подстрока для замены |
 
 ## Описание
 
 Возвращает строку после замены вхождений подстроки.
 
-> **Особенности:** Используются флаги `rfReplaceAll` и `rfIgnoreCase`.
+> **Особенности:** Используются флаги `rfReplaceAll` и `rfIgnoreCase` в `StringReplace` из RTL.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(StringReplace('a-a', 'a', 'x')); // заменить все вхождения без учёта регистра
+  DebugLog(StringReplace('a-a', 'a', 'x')); // заменить все вхождения без учёта регистра:
+                                            // x-x
 end
 ```
 
@@ -244,12 +254,12 @@ function Format(Fmt: String; Args: array of Variant): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Fmt` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `Args` | `array of Variant` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Fmt` | `String` | Шаблон форматирования |
+| `Args` | `array of Variant` | Аргументы |
 
 ## Описание
 
-Возвращает строку, собранную по шаблону и аргументам.
+Возвращает строку, собранную по шаблону из аргументов.
 
 > **Особенности:** Собирает строку по шаблону и аргументам.
 
@@ -282,14 +292,14 @@ function FormatUtf8(Fmt: String; Args: array of Variant): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Fmt` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `Args` | `array of Variant` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Fmt` | `String` | Шаблон форматирования |
+| `Args` | `array of Variant` | Аргументы |
 
 ## Описание
 
-Возвращает отформатированную UTF-8 строку.
+Возвращает строку, собранную по шаблону из аргументов.
 
-> **Особенности:** Форматирует строку с учётом UTF-8.
+> **Особенности:** Собирает строку по шаблону и аргументам. В шаблоне используются символ `%` для подстановки аргументов.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -320,21 +330,22 @@ function FormatJson(Fmt: String; Args: array of Variant): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Fmt` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `Args` | `array of Variant` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Fmt` | `String` | Шаблон форматирования |
+| `Args` | `array of Variant` | Аргументы |
 
 ## Описание
 
 Возвращает строку, подготовленную для JSON-контекста.
 
-> **Особенности:** Форматирует строку для использования в JSON-контексте.
+> **Особенности:** Форматирует строку для использования в JSON-контексте. В шаблоне используются символ `?` для подстановки аргументов.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(FormatJson('{"n":?}', ['x'])); // форматирование с JSON-экранированием аргументов
+  DebugLog(FormatJson('{"n":?,"v":?}', ['x', 42])); // форматирование с JSON-экранированием аргументов:
+                                                    // {"n":"x","v":42}
 end
 ```
 
@@ -358,8 +369,8 @@ function FormatFloat(Fmt: String; Value: Double): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Fmt` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `Value` | `Double` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Fmt` | `String` | Шаблон форматирования |
+| `Value` | `Double` | Значение |
 
 ## Описание
 
