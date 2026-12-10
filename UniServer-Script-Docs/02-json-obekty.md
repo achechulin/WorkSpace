@@ -1,21 +1,30 @@
-# JSON объекты
+# JSON-объекты
 
-JSON — основной структурный формат данных в скриптах UniServer. Сообщения несут `Value` типа `Variant`, часто как JSON-объект; фильтры `GetRecords`, документы `SetRecord`, параметры `ReturnPage` и ответы страниц данных собираются через `_Obj` / `_Arr` / `_Json`. Функции `_ArrEx` / `_ObjEx` создают структуру сразу со значениями; `_Copy` копирует JSON через строковое представление. `QuotedStrJSON` и `EscapeJSON` готовят безопасные фрагменты для ручной сборки JSON-текста. Правило платформы: сначала структура (`_Json` / `_Obj`), затем поля; обратно в текст — обычно `_ToStr`.
+JSON — основной формат данных в скриптах UniServer.
+Сообщения несут `Value` типа `Variant`, часто как JSON-объект;
+фильтры `GetRecords`, документы `SetRecord`, параметры `ReturnPage` и ответы страниц данных собираются через `_Obj` / `_Arr` / `_Json`.
+Функции `_ArrEx` / `_ObjEx` создают объект сразу со значениями;
+`_Copy` копирует JSON через строковое представление.
+`QuotedStrJSON` и `EscapeJSON` готовят безопасные фрагменты для ручной сборки JSON-текста.
+Правило платформы: сначала объект (`_Json` / `_Obj` / `_Arr`), затем поля; обратно в текст — обычно `_ToStr`.
 
-## Структура JSON-объекта и JSON-массива
+## JSON-объект и JSON-массив
 
-После `_Obj` / `_Arr` / `_Json` / `_ObjEx` / `_ArrEx` переменная хранит JSON-структуру. Поля объекта часто читают и пишут по имени (`x.ID`, `x.Enabled := True`); для перебора, проверки и изменения коллекции используют члены ниже (по EventScript_desc.odt / `fsJsonVar.pas`).
+После `_Obj` / `_Arr` / `_Json` / `_ObjEx` / `_ArrEx` переменная хранит JSON-объект (`IScriptJsonVar`).
+Поля объекта часто читают и пишут по имени (`x.ID`, `x.Enabled := True`);
+для перебора, проверки и изменения коллекции используют члены ниже.
 
 | Член | Сигнатура | Назначение |
 |------|-----------|------------|
-| `_Kind` | `property _Kind: TDocVariantKind` | тип: `dvObject` или `dvArray` |
+| `_Kind` | `property _Kind: TDocVariantKind` | тип: `dvUndefined`, `dvObject` или `dvArray` |
 | `_Count` | `property _Count: Integer` | число элементов |
 | `Name` | `function Name(Idx: Integer): String` | имя поля объекта по индексу |
-| `Value` | `function Value(Idx: Integer): Variant` | значение по индексу (массив или объект); также `Value('Field')` / присвоение |
+| `Value` | `function Value(Idx: Variant): Variant` | значение по индексу (массив или объект) или имени (объект); также присвоение значения `Value('Field') := 42` |
 | `Exists` | `function Exists(Name: String): Boolean` | есть ли имя в объекте (или значение в массиве) |
 | `Add` | `function Add(V: Variant): Integer` | добавить элемент в массив, вернуть индекс |
 | `AddValue` | `function AddValue(Name: String; V: Variant): Integer` | добавить поле в объект, вернуть индекс |
 | `Delete` | `procedure Delete(Idx: Integer)` | удалить элемент по индексу |
+| `UpdateObject` | `procedure UpdateObject(Value: Variant)` | установить значения полей объекта в значения из переданного объекта `Value` |
 | `ToString` | `function ToString: String` | перевести структуру в строку (в скриптах чаще используют `_ToStr`) |
 
 ```pascal
@@ -45,7 +54,7 @@ function QuotedStrJSON(S: String): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `S` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `S` | `String` | Строка |
 
 ## Описание
 
@@ -58,7 +67,8 @@ function QuotedStrJSON(S: String): String
 
 ```pascal
 begin
-  DebugLog(QuotedStrJSON('a"b')); // строка в JSON-кавычках с экранированием
+  DebugLog(QuotedStrJSON('a"b')); // строка в JSON-кавычках с экранированием:
+                                  // "a\"b"
 end
 ```
 
@@ -82,7 +92,7 @@ function EscapeJSON(S: String): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `S` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `S` | `String` | Строка |
 
 ## Описание
 
@@ -95,7 +105,8 @@ function EscapeJSON(S: String): String
 
 ```pascal
 begin
-  DebugLog(EscapeJSON('a"b')); // экранирование спецсимволов JSON без внешних кавычек
+  DebugLog(EscapeJSON('a"b')); // экранирование спецсимволов JSON без внешних кавычек:
+                               // a\"b
 end
 ```
 
@@ -225,7 +236,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="objex"></a>
 
-# `_ObjEx` — Создание JSON-объекта с парами
+# `_ObjEx` — Создание JSON-объекта со значениями
 
 ## Синтаксис
 
@@ -237,7 +248,7 @@ function _ObjEx(A: array of Variant): Variant
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `A` | `array of Variant` | пары имя–значение для JSON-объекта (по EventScript_desc.odt) |
+| `A` | `array of Variant` | пары имя–значение для JSON-объекта |
 
 ## Описание
 
@@ -265,7 +276,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="json"></a>
 
-# `_Json` — Разбор JSON-строки
+# `_Json` — Создание JSON-объекта или массива из строки
 
 ## Синтаксис
 
@@ -277,13 +288,13 @@ function _Json(S: String): Variant
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `S` | `String` | строка описания массива или объекта JSON (по EventScript_desc.odt) |
+| `S` | `String` | строка описания объекта или массива JSON |
 
 ## Описание
 
 Возвращает JSON-объект или JSON-массив, разобранный из строки.
 
-> **Особенности:** Создаёт JSON-объект или JSON-массив из строки описания.
+> **Особенности:** Создаёт JSON-объект или JSON-массив из строки.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -317,7 +328,7 @@ function _Copy(V: Variant): Variant
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `V` | `Variant` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `V` | `Variant` | Значение |
 
 ## Описание
 
@@ -334,7 +345,9 @@ var
 begin
   a := _Json('{"ID":10}');   // исходный объект
   b := _Copy(a);             // копия JSON-значения
-  DebugLog(_ToStr(b));
+  a.ID := 42;                // изменяем объект a
+  DebugLog(_ToStr(b));       // в лог выведет скопированное значение:
+                             // {"ID":10}
 end
 ```
 
@@ -377,8 +390,13 @@ var
 begin
   x := _Json('{"ID":10}');   // разобрать JSON-строку в объект
   s := _ToStr(x);            // преобразовать объект в строку
+  DebugLog(s);               // записать результат в лог:
+                             // {"ID":10}
   s := _ToStr(x, True);      // то же с форматированием JSON
-  DebugLog(s);               // записать результат в лог
+  DebugLog(s);               // записать результат в лог:
+                             // {
+                             //     "ID": 10
+                             // }
 end
 ```
 
