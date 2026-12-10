@@ -1,6 +1,12 @@
 # Формат вещественных чисел
 
-Вещественные значения в весовой системе нельзя произвольно округлять: погрешность и дискрет весов задают допустимое представление массы. `SetFormatPrecision` округляет по числу знаков после запятой; `SetFormatRoundFromDiscret` сначала приводит значение к сетке дискрета, затем — к заданной точности. В ScriptsBunkerScale / ScriptsCraneScale любое значение массы перед записью в `Result_*` или журнал пропускают через `SetFormatPrecision(..., Massa_Precision)`.
+Вещественные значения в весовой системе нельзя произвольно округлять:
+погрешность и дискрет весов задают допустимое представление массы.
+`SetFormatPrecision` округляет по числу знаков после запятой;
+`SetFormatRoundFromDiscret` сначала приводит значение к сетке дискрета,
+затем — к заданной точности.
+В ScriptsBunkerScale / ScriptsCraneScale любое значение массы перед записью в `Result_*`
+или журнал пропускают через `SetFormatPrecision(..., Massa_Precision)`.
 
 <a id="setformatprecision"></a>
 
@@ -16,8 +22,8 @@ function SetFormatPrecision(Value: Double; Precision: Integer): Double
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `Double` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `Precision` | `Integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `Double` | Значение |
+| `Precision` | `Integer` | Число знаков после запятой |
 
 ## Описание
 
@@ -58,9 +64,9 @@ function SetFormatRoundFromDiscret(Value: double; Precision: integer; Discret: d
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `double` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `Precision` | `integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `Discret` | `double` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `double` | Значение |
+| `Precision` | `integer` | Число знаков после запятой |
+| `Discret` | `double` | Дискрет |
 
 ## Описание
 
