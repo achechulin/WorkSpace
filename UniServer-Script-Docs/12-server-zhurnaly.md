@@ -1,18 +1,26 @@
 # Сервер. Универсальные журналы/справочники
 
-Универсальные журналы — постоянное хранилище бизнес-данных UniServer (взвешивания, справочники, связанные документы). Скрипт обращается к журналу по имени: `GetRecord` / `GetRecords` читают, `SetRecord` сохраняет документ-`Variant`. Варианты `*NT` выполняют изменение без запуска триггеров (антирекурсия в ScriptsJournal); `Async*` ставят операцию в очередь без ожидания. `GetQuery` — SQL к SQLite-таблице `Journal`; `GetQueryEx` — к внешней БД. Связи (`SetLink*` / `DeleteLinks*`, типы SLAVE/MASTER/LINK) и вложения (`SetBlob`) дополняют документ. Триггеры `On*` и процедуры `Proc_*` (вызов через `ExecProc`) задают бизнес-логику журнала.
+Универсальные журналы — постоянное хранилище бизнес-данных UniServer (взвешивания, справочники, связанные документы).
+Скрипт обращается к журналу по имени.
+`GetRecord` / `GetRecords` читают, `SetRecord` сохраняет документ.
+Варианты `*NT` выполняют изменение без запуска триггеров;
+`Async*` ставят операцию в очередь без ожидания.
+`GetQuery` — SQL запрос с синтаксисом SQLite;
+`GetQueryEx` — SQL запрос с синтаксисом внешней БД.
+Связи (`SetLink*` / `DeleteLinks*`, типы SLAVE/MASTER/LINK) и вложения (`SetBlob`) дополняют документ.
+Триггеры `On*` и процедуры `Proc_*` (вызов через `ExecProc`) задают бизнес-логику журнала.
 
-## Паттерны журналов (ScriptsJournal)
+## Паттерны журналов
 
-Контекст триггеров и процедур журнала (production):
+Контекст триггеров и процедур журнала:
 
 | Идентификатор | Роль |
 |---------------|------|
-| `JournalName` | имя текущего журнала |
-| `NewDoc` / `OldDoc` | документ до/после изменения |
-| `UpdatedProps` | набор изменённых полей; проверка `UpdatedProps.Exists('FIELD')` |
-| `Args` | аргументы хранимой процедуры |
-| `Result` | возвращаемое значение триггера/процедуры (`OnBefore*` обычно `Result := True`) |
+| `JournalName` | Имя текущего журнала |
+| `NewDoc` / `OldDoc` | Документ до/после изменения |
+| `UpdatedProps` | Набор изменённых полей; проверка `UpdatedProps.Exists('FIELD')` |
+| `Args` | Аргументы хранимой процедуры |
+| `Result` | Возвращаемое значение триггера/процедуры (`OnBefore*` обычно `Result := True`) |
 
 **Sync vs Async / NT**
 
@@ -27,7 +35,7 @@
 
 <a id="getquery"></a>
 
-# `GetQuery` — SQL-запрос к журналу
+# `GetQuery` — SQL-запрос к журналу с синтаксисом SQLite
 
 ## Синтаксис
 
@@ -39,14 +47,14 @@ function GetQuery(Journal, SQL: String): Variant
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (по EventScript_desc.odt) |
-| `SQL` | `String` | SQL-запрос; синтаксис SQLite; имя таблицы всегда Journal (по EventScript_desc.odt) |
+| `Journal` | `String` | Имя журнала |
+| `SQL` | `String` | SQL-запрос; синтаксис SQLite |
 
 ## Описание
 
-Возвращает результат SQL-запроса к таблице журнала.
+Возвращает результат SQL-запроса к БД журнала.
 
-> **Особенности:** Использует SQLite; имя таблицы журнала всегда `Journal`.
+> **Особенности:** Использует синтаксис SQLite; имя таблицы журнала всегда `Journal`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -65,7 +73,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="getqueryex"></a>
 
-# `GetQueryEx` — SQL-запрос к внешней БД
+# `GetQueryEx` — SQL-запрос к журналу с синтаксисом внешней БД
 
 ## Синтаксис
 
@@ -77,14 +85,14 @@ function GetQueryEx(Journal, SQL: String): Variant
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (по EventScript_desc.odt) |
-| `SQL` | `String` | SQL-запрос к внешней БД; синтаксис внешней БД (по EventScript_desc.odt) |
+| `Journal` | `String` | Имя журнала |
+| `SQL` | `String` | SQL-запрос; синтаксис внешней БД |
 
 ## Описание
 
-Возвращает результат SQL-запроса к внешней БД журнала.
+Возвращает результат SQL-запроса к БД журнала.
 
-> **Особенности:** Выполняет запрос к внешней базе данных.
+> **Особенности:** Предназначен для выполнения запроса к внешней базе данных; имя таблицы журнала задается в настройках.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -115,14 +123,14 @@ function GetRecord(Journal, Code: String): Variant
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (EventScript ODT; ScriptsJournal) |
-| `Code` | `String` | идентификатор записи CODE (EventScript ODT; ScriptsJournal) |
+| `Journal` | `String` | Имя журнала |
+| `Code` | `String` | Идентификатор записи CODE |
 
 ## Описание
 
-Возвращает документ записи журнала по `Code`.
+Возвращает документ записи журнала по `CODE`.
 
-> **Особенности:** Получает запись по идентификатору `Code`.
+> **Особенности:** Получает запись по идентификатору `CODE`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -131,8 +139,9 @@ function GetRecord(Journal, Code: String): Variant
 var
   Doc: Variant;
 begin
-  Doc := GetRecord('WeighingJournal', 'D307EB...205027'); // запись по CODE
-  DebugLog(Doc.NUMB_TS);                                  // поле записи
+  Doc := GetRecord('WeighingJournal',
+    '14AC7DC151624030AC406C9ADA5DE1C0'); // запись по CODE
+  DebugLog(Doc.NUMB_TS);                 // поле записи
 end
 ```
 
@@ -156,14 +165,14 @@ function GetRecords(Journal: String; Args: Variant): Variant
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (EventScript ODT) |
-| `Args` | `Variant` | объект: Filter (поля и операторы NotEqual/Range/OR), SortField, SortDesc, FirstRow, MaxRows (ScriptsJournal / ScriptsAutoControl) |
+| `Journal` | `String` | Имя журнала |
+| `Args` | `Variant` | Объект: Filter (поля и операторы NotEqual/Range/OR), SortField, SortDesc, FirstRow, MaxRows |
 
 ## Описание
 
 Возвращает набор записей журнала по параметрам поиска.
 
-> **Особенности:** В `Args` используются поля `Filter`, `SortField`, `SortDesc`, `MaxRows`. В `Args` используются `Filter`, `SortField`, `SortDesc`, `FirstRow`, `MaxRows` (ScriptsJournal / EventScript ODT). В `Filter` поддерживаются равенство полей, операторы `NotEqual`, `Range` (с `_ArrEx([from, to])`), вложенный `OR` через `_ObjEx` (ScriptsJournal, ScriptsAutoControl). Пустой результат удобно проверять как `_ToStr(Docs) <> '[]'` и/или `Docs._Count > 0` (ScriptsJournal).
+> **Особенности:** В `Args` используются поля `Filter`, `SortField`, `SortDesc`, `FirstRow`, `MaxRows`. В `Args` используются `Filter`, `SortField`, `SortDesc`, `FirstRow`, `MaxRows` (ScriptsJournal / EventScript ODT). В `Filter` поддерживаются равенство полей, операторы `NotEqual`, `Range` (с `_ArrEx([from, to])`), вложенный `OR` через `_ObjEx`. Пустой результат удобно проверять как `_ToStr(Docs) <> '[]'` и/или `Docs._Count > 0`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -189,8 +198,8 @@ begin
     'MaxRows', 1
   ]);
   Docs := GetRecords(JournalName, Args);
-  if (_ToStr(Docs) <> '[]') and (Docs._Count > 0) then
-    Doc := _Json(_ToStr(Docs.Value(0)));
+  if Docs._Count > 0 then
+    Doc := Docs.Value(0);
 end
 ```
 
@@ -214,14 +223,14 @@ function SetRecord(Journal: String; Doc: Variant): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (EventScript ODT; ScriptsAutoControl) |
-| `Doc` | `Variant` | документ записи (JSON-объект); часто содержит CODE (EventScript ODT; ScriptsAutoControl) |
+| `Journal` | `String` | Имя журнала |
+| `Doc` | `Variant` | Документ записи (JSON-объект); для обновления записи может содержать CODE |
 
 ## Описание
 
 Возвращает код сохранённой записи журнала.
 
-> **Особенности:** Перед отправкой удаляет поле `DBID` из документа. Операция передаётся сообщением `Journal.Operation` через `SendMsg`. Возвращает код записи; в ScriptsAutoControl результат кладут в `Result_CODE` / `Msg.Result`. После сохранения часто вызывают `SetBlob(Journal, Code, Field, Blob)` для фото (ScriptsAutoControl / ScriptsCraneScale). Операция в реализации уходит через `Journal.Operation` / `SendMsg` (fsCoreScript).
+> **Особенности:** Перед отправкой удаляет поле `DBID` из документа. Возвращает код записи; в ScriptsAutoControl результат кладут в `Result_CODE` / `Msg.Result`. После сохранения часто вызывают `SetBlob(Journal, Code, Field, Blob)` для фото (ScriptsAutoControl / ScriptsCraneScale).
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -249,7 +258,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="setrecordnt"></a>
 
-# `SetRecordNT` — Сохранение без триггеров
+# `SetRecordNT` — Сохранение записи журнала без запуска триггеров
 
 ## Синтаксис
 
@@ -261,14 +270,14 @@ function SetRecordNT(Journal: String; Doc: Variant): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (EventScript ODT; ScriptsJournal) |
-| `Doc` | `Variant` | документ записи без запуска триггеров (ScriptsJournal) |
+| `Journal` | `String` | Имя журнала |
+| `Doc` | `Variant` | Документ записи (JSON-объект) |
 
 ## Описание
 
 Возвращает код записи, сохранённой без запуска триггеров.
 
-> **Особенности:** Выполняет изменение записи без запуска триггеров. Операция передаётся сообщением `Journal.Operation` через `SendMsg`. Без запуска триггеров журнала — для антирекурсии при каскадных правках (ScriptsJournal). Операция передаётся сообщением `Journal.Operation` через `SendMsg` (fsCoreScript).
+> **Особенности:** Выполняет изменение записи без запуска триггеров. Без запуска триггеров журнала — для антирекурсии при каскадных правках.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -290,7 +299,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="getview"></a>
 
-# `GetView` — Данные представления
+# `GetView` — Получить данные представления
 
 ## Синтаксис
 
@@ -302,27 +311,26 @@ function GetView(Journal, Name: String; Params, Filter: Variant; SortField: Stri
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (EventScript ODT / RTTI) |
-| `Name` | `String` | имя представления (EventScript ODT / RTTI) |
-| `Params` | `Variant` | параметры представления (RTTI; уточнение семантики — по конфигурации журнала) |
-| `Filter` | `Variant` | фильтр представления (RTTI) |
-| `SortField` | `String` | поле сортировки (RTTI; как в GetRecords) |
-| `SortDesc` | `Boolean` | сортировка по убыванию (RTTI) |
-| `FirstRow` | `Integer` | смещение первой строки (RTTI; ScriptsJournal для GetRecords) |
-| `MaxRows` | `Integer` | максимум строк (RTTI) |
+| `Journal` | `String` | Имя журнала |
+| `Name` | `String` | Имя представления|
+| `Params` | `Variant` | Параметры представления |
+| `Filter` | `Variant` | Фильтр представления |
+| `SortField` | `String` | Поле сортировки |
+| `SortDesc` | `Boolean` | Сортировка по убыванию |
+| `FirstRow` | `Integer` | Смещение первой строки |
+| `MaxRows` | `Integer` | Максимум строк |
 
 ## Описание
 
 Возвращает данные именованного представления журнала.
 
-> **Особенности:** Получает данные именованного представления журнала. В RTTI сигнатура: `Params`, `Filter`, `SortField`, `SortDesc`, `FirstRow`, `MaxRows` (functions.txt). В EventScript ODT пример со старой сигнатурой `(Args, Params)` — ориентироваться на RTTI.
+> **Особенности:** Получает данные именованного представления журнала.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // EventScript ODT (сигнатура в RTTI шире: Params, Filter, SortField, SortDesc, FirstRow, MaxRows)
   DebugLog(_ToStr(GetView('WeighingJournal', 'Test',
     _ArrEx(['CODE', '']), Null, '', False, 0, 100)));
 end
@@ -336,7 +344,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="execproc"></a>
 
-# `ExecProc` — Хранимая процедура журнала
+# `ExecProc` — Выполнить хранимую процедуру журнала
 
 ## Синтаксис
 
@@ -348,15 +356,15 @@ function ExecProc(Journal, Name: String; Args: Variant): Variant
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (ScriptsJournal; EventScript ODT) |
-| `Name` | `String` | имя процедуры без префикса Proc_ (ScriptsJournal: 'SetSlaveDoc') |
-| `Args` | `Variant` | аргументы; в ScriptsJournal — объект `_ObjEx([...])` |
+| `Journal` | `String` | Bмя журнала |
+| `Name` | `String` | Bмя процедуры |
+| `Args` | `Variant` | Аргументы |
 
 ## Описание
 
-Возвращает результат хранимой процедуры журнала.
+Возвращает результат выполнения хранимой процедуры журнала.
 
-> **Особенности:** Выполняет хранимую процедуру журнала. Вызывает хранимую процедуру журнала; имя без префикса файла `Proc_` (файл `Proc_SetSlaveDoc` → `'SetSlaveDoc'`). В ScriptsJournal аргументы передают как `_ObjEx([...])`, не позиционный `_ArrEx` (пример ODT устарел относительно практики). Синхронный вызов из триггеров `OnBefore*` / процедур; для фона после update — `AsyncExecProc`.
+> **Особенности:** Выполняет хранимую процедуру журнала. Вызывает хранимую процедуру журнала; имя без префикса файла `Proc_` (файл `Proc_SetSlaveDoc` → `'SetSlaveDoc'`). В ScriptsJournal аргументы передают как `_ObjEx([...])`. Синхронный вызов из триггеров `OnBefore*` / процедур; для фона после update — `AsyncExecProc`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -380,7 +388,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="getblobs"></a>
 
-# `GetBlobs` — Список вложений записи
+# `GetBlobs` — Получить список блобов записи
 
 ## Синтаксис
 
@@ -392,21 +400,21 @@ function GetBlobs(Journal, Code: String): Variant
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (RTTI / Scripts*) |
-| `Code` | `String` | CODE записи (RTTI / Scripts*) |
+| `Journal` | `String` | Ммя журнала |
+| `Code` | `String` | CODE записи |
 
 ## Описание
 
-Возвращает набор вложений записи журнала.
+Возвращает набор блобов (изображения, данные графиков) записи журнала.
 
-> **Особенности:** Возвращает вложения (blob) записи журнала. Возвращает набор вложений записи журнала по CODE.
+> **Особенности:** Возвращает блобы (Blob) записи журнала по CODE.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(_ToStr(GetBlobs(TrafficJournalName, Result_DocId))); // все вложения записи
+  DebugLog(_ToStr(GetBlobs(TrafficJournalName, Result_DocId))); // все блобы записи
 end
 ```
 
@@ -418,7 +426,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="getblob"></a>
 
-# `GetBlob` — Чтение вложения
+# `GetBlob` — Чтение блоба
 
 ## Синтаксис
 
@@ -430,15 +438,16 @@ function GetBlob(Journal, Code, Name: String): Variant
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (ScriptsAutoControl / RTTI) |
-| `Code` | `String` | CODE записи (ScriptsAutoControl / RTTI) |
-| `Name` | `String` | имя поля вложения, например PHOTO1 (ScriptsAutoControl) |
+| `Journal` | `String` | Имя журнала |
+| `Code` | `String` | CODE записи  |
+| `Name` | `String` | Имя блоба, например PHOTO1 |
 
 ## Описание
 
-Возвращает содержимое именованного вложения записи.
+Возвращает содержимое блоба для записи в виде объекта `IBlob`.
+Этот объект можно использовать в вызовах `SetBlob`, `NewMessageEx` и `ReturnBlob`.
 
-> **Особенности:** Читает именованное вложение записи. Читает именованное вложение записи по журналу, CODE и имени поля (зеркало `SetBlob` в ScriptsAutoControl).
+> **Особенности:** Читает именованное вложение записи по журналу, CODE и имени поля.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -458,7 +467,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="setblob"></a>
 
-# `SetBlob` — Запись вложения
+# `SetBlob` — Запись блоба
 
 ## Синтаксис
 
@@ -470,16 +479,16 @@ procedure SetBlob(Journal, Code, Name: String; Blob: Variant)
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (ScriptsAutoControl) |
-| `Code` | `String` | CODE записи (ScriptsAutoControl) |
-| `Name` | `String` | имя поля вложения, например PHOTO1 (ScriptsAutoControl) |
-| `Blob` | `Variant` | данные вложения; писать после проверки not IsEmpty (ScriptsAutoControl) |
+| `Journal` | `String` | Имя журнала |
+| `Code` | `String` | CODE записи |
+| `Name` | `String` | Имя блоба, например PHOTO1 |
+| `Blob` | `Variant` | Данные блоба |
 
 ## Описание
 
-Сохраняет именованное вложение записи журнала.
+Сохраняет блоб для записи журнала.
 
-> **Особенности:** Сохраняет именованное вложение записи. Пишет именованное вложение записи после `SetRecord`; перед вызовом проверяют `not IsEmpty(Blob)` (ScriptsAutoControl). Аргументы: журнал, CODE записи, имя поля (например `PHOTO1`), данные blob.
+> **Особенности:** Сохраняет именованное вложение записи. Пишет именованное вложение записи после `SetRecord`; перед вызовом проверяют `not IsEmpty(Blob)` (ScriptsAutoControl). Аргументы: журнал, CODE записи, имя поля (например `PHOTO1`), данные Blob.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -512,17 +521,17 @@ function SetLink(Journal, Code, Name, Caption, LinkJournal, LinkType, Link: Stri
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | журнал исходной записи (ScriptsJournal) |
-| `Code` | `String` | CODE исходной записи (ScriptsJournal) |
-| `Name` | `String` | имя/ключ связи, например DOC1 (ScriptsJournal) |
-| `Caption` | `String` | отображаемое имя связи, например «Документ» (ScriptsJournal) |
-| `LinkJournal` | `String` | журнал связанной записи (ScriptsJournal) |
-| `LinkType` | `String` | тип связи: SLAVE / MASTER / LINK (ScriptsJournal) |
-| `Link` | `String` | CODE связанной записи (ScriptsJournal) |
+| `Journal` | `String` | Журнал исходной записи |
+| `Code` | `String` | CODE исходной записи |
+| `Name` | `String` | Имя/ключ связи, например DOC1 |
+| `Caption` | `String` | Отображаемое имя связи, например «Документ» |
+| `LinkJournal` | `String` | Журнал связанной записи |
+| `LinkType` | `String` | Тип связи: SLAVE / MASTER / LINK |
+| `Link` | `String` | CODE связанной записи |
 
 ## Описание
 
-Возвращает результат создания связи между записями журналов.
+В случае успеха возвращает CODE исходной записи.
 
 > **Особенности:** Создаёт связь записи с другой записью/журналом. Создаёт связь записи с записью другого (или того же) журнала **с** запуском триггеров. В ScriptsJournal чаще `SetLinkNT`; аргументы те же: `LinkType` = `SLAVE` / `MASTER` / `LINK`.
 
@@ -545,7 +554,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="setlinknt"></a>
 
-# `SetLinkNT` — Создание связи без триггеров
+# `SetLinkNT` — Создание связи без запуска триггеров
 
 ## Синтаксис
 
@@ -557,17 +566,17 @@ function SetLinkNT(Journal, Code, Name, Caption, LinkJournal, LinkType, Link: St
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | журнал исходной записи (ScriptsJournal) |
-| `Code` | `String` | CODE исходной записи (ScriptsJournal) |
-| `Name` | `String` | имя/ключ связи (ScriptsJournal) |
-| `Caption` | `String` | подпись связи (ScriptsJournal) |
-| `LinkJournal` | `String` | журнал связанной записи (ScriptsJournal) |
-| `LinkType` | `String` | SLAVE / MASTER / LINK (ScriptsJournal) |
-| `Link` | `String` | CODE связанной записи (ScriptsJournal) |
+| `Journal` | `String` | Журнал исходной записи |
+| `Code` | `String` | CODE исходной записи |
+| `Name` | `String` | Имя/ключ связи, например DOC1 |
+| `Caption` | `String` | Отображаемое имя связи, например «Документ» |
+| `LinkJournal` | `String` | Журнал связанной записи |
+| `LinkType` | `String` | Тип связи: SLAVE / MASTER / LINK |
+| `Link` | `String` | CODE связанной записи |
 
 ## Описание
 
-Возвращает результат создания связи без запуска триггеров.
+В случае успеха возвращает CODE исходной записи.
 
 > **Особенности:** Создаёт связь без запуска триггеров. Как `SetLink`, но без запуска триггеров — типичный вызов из `OnAfterUpdate` (ScriptsJournal). Пример: `SetLinkNT(JournalName, CODE, 'DOC1', 'Документ', 'DocsJournal', 'SLAVE', Doc_Link)`.
 
@@ -605,13 +614,13 @@ function GetLink(Journal, Code, Name: String): Variant
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (RTTI) |
-| `Code` | `String` | CODE записи (RTTI) |
-| `Name` | `String` | имя связи (RTTI) |
+| `Journal` | `String` | Имя журнала |
+| `Code` | `String` | CODE записи |
+| `Name` | `String` | Имя связи |
 
 ## Описание
 
-Возвращает данные связи записи по имени.
+Возвращает данные связи для записи по имени.
 
 > **Особенности:** Возвращает данные связи по имени. Возвращает данные связи по имени (`Name`, как в `SetLink*`).
 
@@ -644,15 +653,15 @@ function GetLink_Link(Journal, Code, Name: String): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (RTTI) |
-| `Code` | `String` | CODE записи (RTTI) |
-| `Name` | `String` | имя связи (RTTI) |
+| `Journal` | `String` | Имя журнала |
+| `Code` | `String` | CODE записи |
+| `Name` | `String` | Имя связи |
 
 ## Описание
 
 Возвращает `CODE` связанной записи по имени связи.
 
-> **Особенности:** Возвращает строковый идентификатор связи. Возвращает строковый CODE связанной записи по имени связи.
+> **Особенности:** Возвращает строковый CODE связанной записи по имени связи.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -671,7 +680,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="getlinks"></a>
 
-# `GetLinks` — Список связей
+# `GetLinks` — Получить список связей
 
 ## Синтаксис
 
@@ -683,15 +692,15 @@ function GetLinks(Journal, Code: String; MaxRows: Integer): Variant
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (RTTI) |
-| `Code` | `String` | CODE записи (RTTI) |
-| `MaxRows` | `Integer` | ограничение числа связей (RTTI) |
+| `Journal` | `String` | Имя журнала |
+| `Code` | `String` | CODE записи |
+| `MaxRows` | `Integer` | Ограничение числа связей |
 
 ## Описание
 
 Возвращает список связей записи.
 
-> **Особенности:** Возвращает связи записи. Возвращает список связей записи (`MaxRows` ограничивает выборку).
+> **Особенности:** Возвращает связи записи (`MaxRows` ограничивает выборку).
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -722,15 +731,15 @@ procedure DeleteLinks(Journal, Code, Link: String)
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (RTTI) |
-| `Code` | `String` | CODE записи или пусто для обратных (ScriptsJournal для NT) |
-| `Link` | `String` | CODE связанной записи или пусто для всех исходящих (ScriptsJournal для NT) |
+| `Journal` | `String` | Имя журнала |
+| `Code` | `String` | CODE записи или пусто для обратных |
+| `Link` | `String` | CODE связанной записи или пусто для всех исходящих |
 
 ## Описание
 
 Удаляет связи записи журнала.
 
-> **Особенности:** Удаляет связи записи. Удаляет связи записи **с** триггерами; семантика пустых Code/Link — как у `DeleteLinksNT` (ScriptsJournal).
+> **Особенности:** Удаляет связи записи **с** триггерами; семантика пустых Code/Link — как у `DeleteLinksNT`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -763,15 +772,15 @@ procedure UnDeleteLinks(Journal, Code, Link: String)
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (RTTI) |
-| `Code` | `String` | CODE записи (RTTI) |
-| `Link` | `String` | CODE связанной записи (RTTI) |
+| `Journal` | `String` | Имя журнала |
+| `Code` | `String` | CODE записи |
+| `Link` | `String` | CODE связанной записи |
 
 ## Описание
 
 Восстанавливает ранее удалённые связи записи.
 
-> **Особенности:** Восстанавливает удалённые связи. Восстанавливает удалённые связи записи (с триггерами).
+> **Особенности:** Восстанавливает удалённые связи записи (с триггерами).
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -790,7 +799,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="deletelinksnt"></a>
 
-# `DeleteLinksNT` — Удаление связей без триггеров
+# `DeleteLinksNT` — Удаление связей без запуска триггеров
 
 ## Синтаксис
 
@@ -802,15 +811,15 @@ procedure DeleteLinksNT(Journal, Code, Link: String)
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (ScriptsJournal) |
-| `Code` | `String` | CODE записи; пустая строка — режим «все входящие на Link» (ScriptsJournal) |
-| `Link` | `String` | CODE связанной записи; пустая строка — все исходящие с Code (ScriptsJournal) |
+| `Journal` | `String` | Имя журнала |
+| `Code` | `String` | CODE записи; пустая строка — режим «все входящие на Link» |
+| `Link` | `String` | CODE связанной записи; пустая строка — все исходящие с Code |
 
 ## Описание
 
 Удаляет связи записи без запуска триггеров.
 
-> **Особенности:** Удаляет связи без запуска триггеров. Удаление связей без триггеров (ScriptsJournal). `DeleteLinksNT(J, CODE, '')` — все исходящие с записи; `DeleteLinksNT(J, '', CODE)` — все входящие на запись; оба аргумента заданы — одна пара.
+> **Особенности:** Удаление связей без триггеров. `DeleteLinksNT(J, CODE, '')` — все исходящие с записи; `DeleteLinksNT(J, '', CODE)` — все входящие на запись; оба аргумента заданы — одна пара.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -831,7 +840,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="undeletelinksnt"></a>
 
-# `UnDeleteLinksNT` — Восстановление связей без триггеров
+# `UnDeleteLinksNT` — Восстановление связей без запуска триггеров
 
 ## Синтаксис
 
@@ -843,15 +852,15 @@ procedure UnDeleteLinksNT(Journal, Code, Link: String)
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (RTTI) |
-| `Code` | `String` | CODE записи (RTTI) |
-| `Link` | `String` | CODE связанной записи (RTTI) |
+| `Journal` | `String` | Имя журнала |
+| `Code` | `String` | CODE записи |
+| `Link` | `String` | CODE связанной записи |
 
 ## Описание
 
 Восстанавливает ранее удалённые связи без запуска триггеров.
 
-> **Особенности:** Восстанавливает связи без запуска триггеров. Восстановление связей без запуска триггеров.
+> **Особенности:** Восстанавливает связи без запуска триггеров.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -882,12 +891,12 @@ procedure AsyncSetRecord(Journal: String; Doc: Variant)
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (ScriptsJournal) |
-| `Doc` | `Variant` | документ для асинхронного сохранения с триггерами (ScriptsJournal) |
+| `Journal` | `String` | Имя журнала |
+| `Doc` | `Variant` | Документ для асинхронного сохранения с триггерами |
 
 ## Описание
 
-Ставит сохранение записи журнала в очередь асинхронно.
+Ставит сохранение записи журнала в очередь.
 
 > **Особенности:** Ставит сохранение записи в очередь сообщений. Асинхронное сохранение **с** триггерами — чтобы уведомить связанные плагины (ScriptsJournal `SetSlaveDoc`).
 
@@ -911,7 +920,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="asyncsetrecordnt"></a>
 
-# `AsyncSetRecordNT` — Асинхронное сохранение без триггеров
+# `AsyncSetRecordNT` — Асинхронное сохранение без запуска триггеров
 
 ## Синтаксис
 
@@ -923,14 +932,14 @@ procedure AsyncSetRecordNT(Journal: String; Doc: Variant)
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (ScriptsJournal) |
-| `Doc` | `Variant` | документ для асинхронного сохранения без триггеров (ScriptsJournal) |
+| `Journal` | `String` | Имя журнала |
+| `Doc` | `Variant` | Документ для асинхронного сохранения без триггеров |
 
 ## Описание
 
-Ставит сохранение записи без триггеров в очередь асинхронно.
+Ставит сохранение записи без запуска триггеров в очередь.
 
-> **Особенности:** Асинхронное сохранение без запуска триггеров. Асинхронное сохранение без триггеров — массовые правки пары отвесов без рекурсии (ScriptsJournal).
+> **Особенности:** Асинхронное сохранение без запуска триггеров. Асинхронное сохранение без триггеров — массовые правки пары отвесов без рекурсии.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -963,15 +972,15 @@ procedure AsyncExecProc(Journal, Name: String; Args: Variant)
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | имя журнала (ScriptsJournal) |
-| `Name` | `String` | имя процедуры без префикса Proc_ (ScriptsJournal) |
-| `Args` | `Variant` | аргументы процедуры (обычно `_ObjEx` / документ, ScriptsJournal) |
+| `Journal` | `String` | Имя журнала |
+| `Name` | `String` | Имя процедуры |
+| `Args` | `Variant` | Аргументы процедуры (обычно `_ObjEx` / документ) |
 
 ## Описание
 
-Ставит вызов хранимой процедуры журнала в очередь асинхронно.
+Ставит вызов хранимой процедуры журнала в очередь.
 
-> **Особенности:** Ставит выполнение хранимой процедуры в очередь. Асинхронный вызов хранимой процедуры (не блокирует `OnAfterUpdate`, ScriptsJournal).
+> **Особенности:** Ставит выполнение хранимой процедуры в очередь. Асинхронный вызов хранимой процедуры (не блокирует `OnAfterUpdate`).
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -1004,19 +1013,19 @@ procedure AsyncSetLink(Journal, Code, Name, Caption, LinkJournal, LinkType, Link
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | журнал исходной записи (RTTI / ScriptsJournal) |
+| `Journal` | `String` | Журнал исходной записи |
 | `Code` | `String` | CODE исходной записи |
-| `Name` | `String` | имя связи |
-| `Caption` | `String` | подпись связи |
-| `LinkJournal` | `String` | журнал связанной записи |
-| `LinkType` | `String` | SLAVE / MASTER / LINK (ScriptsJournal) |
+| `Name` | `String` | Имя связи |
+| `Caption` | `String` | Отображаемое имя связи |
+| `LinkJournal` | `String` | Журнал связанной записи |
+| `LinkType` | `String` | Тип связи: SLAVE / MASTER / LINK |
 | `Link` | `String` | CODE связанной записи |
 
 ## Описание
 
-Ставит создание связи записей в очередь асинхронно.
+Ставит создание связи записей в очередь.
 
-> **Особенности:** Ставит создание связи в очередь сообщений. Асинхронное создание связи с триггерами; аргументы как у `AsyncSetLinkNT` (ScriptsJournal).
+> **Особенности:** Ставит создание связи в очередь сообщений. Асинхронное создание связи с триггерами; аргументы как у `AsyncSetLinkNT`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -1049,19 +1058,19 @@ procedure AsyncSetLinkNT(Journal, Code, Name, Caption, LinkJournal, LinkType, Li
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Journal` | `String` | журнал исходной записи (ScriptsJournal) |
-| `Code` | `String` | CODE исходной записи (ScriptsJournal) |
-| `Name` | `String` | имя связи (ScriptsJournal) |
-| `Caption` | `String` | подпись связи (ScriptsJournal) |
-| `LinkJournal` | `String` | журнал связанной записи (ScriptsJournal) |
-| `LinkType` | `String` | SLAVE / MASTER / LINK (ScriptsJournal) |
-| `Link` | `String` | CODE связанной записи (ScriptsJournal) |
+| `Journal` | `String` | Журнал исходной записи |
+| `Code` | `String` | CODE исходной записи |
+| `Name` | `String` | Имя связи |
+| `Caption` | `String` | Отображаемое имя связи |
+| `LinkJournal` | `String` | Журнал связанной записи |
+| `LinkType` | `String` | Тип связи: SLAVE / MASTER / LINK |
+| `Link` | `String` | CODE связанной записи |
 
 ## Описание
 
 Ставит создание связи без триггеров в очередь асинхронно.
 
-> **Особенности:** Асинхронное создание связи без триггеров. Асинхронное создание связи без триггеров (ScriptsJournal `Proc_SetSlaveDoc`).
+> **Особенности:** Асинхронное создание связи без триггеров. Асинхронное создание связи без триггеров (`SetSlaveDoc`).
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
