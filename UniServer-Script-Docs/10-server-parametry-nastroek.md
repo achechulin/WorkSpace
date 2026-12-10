@@ -1,6 +1,9 @@
 # Сервер. Параметры настроек
 
-`GetConfigValue` и типизированные `GetConfig*Def` читают параметры сервера по имени (например `Core.ServerID`, `PluginName + '.ObjectName'`). В регистрации RTTI эти методы помечены как старые, сохранённые для совместимости; в production-скриптах они по-прежнему широко используются. Запись настроек в скриптах Конструктора часто идёт через `CoreConfig.Values[...]` (см. раздел Конструктора).
+`GetConfigValue` и типизированные `GetConfig*Def` читают параметры сервера по имени
+(например `Core.ServerID` или `PluginName + '.ObjectName'`).
+Для чтения/записи настроек в скриптах Конструктора можно использовать `CoreConfig.Values[...]`
+(см. раздел Конструктора).
 
 <a id="getconfigvalue"></a>
 
@@ -16,7 +19,7 @@ function GetConfigValue(Name: String): Variant
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Name` | `String` | строка с именем параметра настройки (по примеру в `functions.txt`) |
+| `Name` | `String` | Строка с именем параметра настройки |
 
 ## Описание
 
@@ -29,7 +32,7 @@ function GetConfigValue(Name: String): Variant
 
 ```pascal
 var
-  x: Variant;                // значение настройки
+  x: Variant; // значение настройки
 begin
   x := GetConfigValue('Core.ServerID'); // прочитать параметр по имени
   DebugLog(x);                          // вывести прочитанное значение в лог
@@ -49,21 +52,21 @@ _Источники сведений:_ `Материалы для докумен
 ## Синтаксис
 
 ```pascal
-function GetConfigFloatDef(Name: String; ADefValue: Double): Double
+function GetConfigFloatDef(Name: String; DefValue: Double): Double
 ```
 
 ## Параметры
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Name` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `ADefValue` | `Double` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Name` | `String` | Строка с именем параметра настройки |
+| `DefValue` | `Double` | Значение по умолчанию |
 
 ## Описание
 
 Возвращает параметр конфигурации как `Double` либо значение по умолчанию.
 
-> **Особенности:** Читает `CoreConfig.Values` и применяет преобразование с `ADefValue`.
+> **Особенности:** Читает `CoreConfig.Values` и применяет преобразование с `DefValue`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -90,21 +93,21 @@ _Источники сведений:_ `Материалы для докумен
 ## Синтаксис
 
 ```pascal
-function GetConfigIntDef(Name: String; ADefValue: Integer): Integer
+function GetConfigIntDef(Name: String; DefValue: Integer): Integer
 ```
 
 ## Параметры
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Name` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `ADefValue` | `Integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Name` | `String` | Строка с именем параметра настройки |
+| `DefValue` | `Integer` | Значение по умолчанию |
 
 ## Описание
 
 Возвращает параметр конфигурации как `Integer` либо значение по умолчанию.
 
-> **Особенности:** Читает `CoreConfig.Values` и применяет преобразование с `ADefValue`.
+> **Особенности:** Читает `CoreConfig.Values` и применяет преобразование с `DefValue`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -131,21 +134,21 @@ _Источники сведений:_ `Материалы для докумен
 ## Синтаксис
 
 ```pascal
-function GetConfigBoolDef(Name: String; ADefValue: Boolean): Boolean
+function GetConfigBoolDef(Name: String; DefValue: Boolean): Boolean
 ```
 
 ## Параметры
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Name` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `ADefValue` | `Boolean` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Name` | `String` | Строка с именем параметра настройки |
+| `DefValue` | `Boolean` | Значение по умолчанию |
 
 ## Описание
 
 Возвращает параметр конфигурации как `Boolean` либо значение по умолчанию.
 
-> **Особенности:** Читает `CoreConfig.Values` и применяет преобразование с `ADefValue`.
+> **Особенности:** Читает `CoreConfig.Values` и применяет преобразование с `DefValue`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
