@@ -1,38 +1,42 @@
 # Контрольные суммы CRC8 и CRC16
 
-Контрольные суммы CRC8/CRC16 входят в проверку целостности пакетов устройств: скрипт получает данные как hex-строку, считает сумму по выбранному алгоритму и сравнивает с полем контрольной суммы в кадре. Результаты возвращаются снова в hex (2 символа для CRC8, 4 для CRC16). Раздел описывает только вычислительный слой; параметры полинома задаёт документация устройства.
+Контрольные суммы CRC8/CRC16 входят в проверку целостности пакетов устройств:
+скрипт получает данные как HEX-строку, считает сумму по выбранному алгоритму
+и сравнивает с полем контрольной суммы в кадре. 
+Результаты возвращаются снова в HEX (2 символа для CRC8, 4 для CRC16).
+Раздел описывает только вычислительный слой; параметры полинома задаёт документация устройства.
 
 <a id="hextocrc8summod2"></a>
 
-# `HexToCRC8SumMod2` — CRC8 в hex
+# `HexToCRC8SumMod2` — CRC8 в HEX
 
 ## Синтаксис
 
 ```pascal
-function HexToCRC8SumMod2(SourceStr: String; AIndex, Count: integer; FirstByte: byte): String
+function HexToCRC8SumMod2(SourceStr: String; Index, Count: Integer; FirstByte: Byte): String
 ```
 
 ## Параметры
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `SourceStr` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `AIndex` | `integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `Count` | `integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `FirstByte` | `byte` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `SourceStr` | `String` | HEX-строка |
+| `Index` | `Integer` | Индекс первого байта |
+| `Count` | `Integer` | Количество байт |
+| `FirstByte` | `Byte` | Начальное значение |
 
 ## Описание
 
-Возвращает CRC8 для данных в hex по алгоритму суммы по модулю 2.
+Возвращает CRC8 для данных в HEX по алгоритму суммы по модулю 2.
 
-> **Особенности:** Результат CRC8 представлен hex-строкой из 2 символов.
+> **Особенности:** Результат CRC8 представлен HEX-строкой из 2 символов.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(HexToCRC8SumMod2('0102', 0, 2, 0)); // CRC8 SumMod2 по hex-данным
+  DebugLog(HexToCRC8SumMod2('0102', 0, 2, 0)); // CRC8 SumMod2 по HEX-данным
 end
 ```
 
@@ -44,28 +48,28 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="hextocrc8sum"></a>
 
-# `HexToCRC8Sum` — CRC8 в hex
+# `HexToCRC8Sum` — CRC8 в HEX
 
 ## Синтаксис
 
 ```pascal
-function HexToCRC8Sum(SourceStr: String; AIndex, ACount: integer; FirstByte: byte): String
+function HexToCRC8Sum(SourceStr: String; Index, Count: Integer; FirstByte: Byte): String
 ```
 
 ## Параметры
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `SourceStr` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `AIndex` | `integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `ACount` | `integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `FirstByte` | `byte` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `SourceStr` | `String` | HEX-строка |
+| `Index` | `Integer` | Индекс первого байта |
+| `Count` | `Integer` | Количество байт |
+| `FirstByte` | `Byte` | Начальное значение |
 
 ## Описание
 
-Возвращает CRC8 для данных в hex по алгоритму простой суммы.
+Возвращает CRC8 для данных в HEX по алгоритму простой суммы.
 
-> **Особенности:** Результат CRC8 представлен hex-строкой из 2 символов.
+> **Особенности:** Результат CRC8 представлен HEX-строкой из 2 символов.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -89,26 +93,26 @@ _Источники сведений:_ `Материалы для докумен
 ## Синтаксис
 
 ```pascal
-function HexToCRC8Polinom(SourceStr: String; AIndex, ACount: integer; Poly, Init: word; ReflIn: boolean; XorOut: word): String
+function HexToCRC8Polinom(SourceStr: String; Index, Count: Integer; Poly, Init: Word; ReflIn: Boolean; XorOut: Word): String
 ```
 
 ## Параметры
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `SourceStr` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `AIndex` | `integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `ACount` | `integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `Poly` | `word` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `Init` | `word` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `ReflIn` | `boolean` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `XorOut` | `word` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `SourceStr` | `String` | HEX-строка |
+| `Index` | `Integer` | Индекс первого байта |
+| `Count` | `Integer` | Количество байт |
+| `Poly` | `word` | Полином |
+| `Init` | `word` | Начальное значение |
+| `ReflIn` | `Boolean` | Направление вычислений |
+| `XorOut` | `Word` | Число, с которым складывается результат |
 
 ## Описание
 
-Возвращает CRC8 для данных в hex по заданному полиному.
+Возвращает CRC8 для данных в HEX по заданному полиному.
 
-> **Особенности:** Результат CRC8 представлен hex-строкой из 2 символов.
+> **Особенности:** Результат CRC8 представлен HEX-строкой из 2 символов.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -133,26 +137,26 @@ _Источники сведений:_ `Материалы для докумен
 ## Синтаксис
 
 ```pascal
-function HexToCRC16Polinom(SourceStr: String; AIndex, ACount: integer; Poly, Init: word; ReflIn: boolean; XorOut: word): String
+function HexToCRC16Polinom(SourceStr: String; Index, Count: Integer; Poly, Init: Word; ReflIn: Boolean; XorOut: Word): String
 ```
 
 ## Параметры
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `SourceStr` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `AIndex` | `integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `ACount` | `integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `Poly` | `word` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `Init` | `word` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `ReflIn` | `boolean` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `XorOut` | `word` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `SourceStr` | `String` | HEX-строка |
+| `Index` | `Integer` | Индекс первого байта |
+| `Count` | `Integer` | Количество байт |
+| `Poly` | `word` | Полином |
+| `Init` | `word` | Начальное значение |
+| `ReflIn` | `Boolean` | Направление вычислений |
+| `XorOut` | `Word` | Число, с которым складывается результат |
 
 ## Описание
 
-Возвращает CRC16 для данных в hex по заданному полиному.
+Возвращает CRC16 для данных в HEX по заданному полиному.
 
-> **Особенности:** Результат CRC16 представлен hex-строкой из 4 символов.
+> **Особенности:** Результат CRC16 представлен HEX-строкой из 4 символов.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
