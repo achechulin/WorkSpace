@@ -1,10 +1,14 @@
 # Представление HEX чисел
 
-Hex-преобразования обслуживают обмен с оборудованием и двоичными протоколами: вес, пакеты весов, кадры устройств часто приходят или уходят как hex-строки фиксированной ширины (`ByteToHex`, `WordToHex`, `IntToHex` и обратные `HexTo*`). `StrToHex` / `HexToStr` учитывают кодовую страницу через `TSynAnsiConvert`. Раздел тесно связан с CRC: контрольные суммы считаются по hex-представлению буфера.
+HEX-преобразования обслуживают обмен с оборудованием и двоичными протоколами:
+вес, пакеты весов, кадры устройств часто приходят или уходят как HEX-строки фиксированной ширины
+(`ByteToHex`, `WordToHex`, `IntToHex` и обратные `HexTo*`).
+`StrToHex` / `HexToStr` учитывают кодовую страницу через `TSynAnsiConvert`.
+Раздел тесно связан с CRC: контрольные суммы считаются по HEX-представлению буфера.
 
 <a id="bytetohex"></a>
 
-# `ByteToHex` — Byte в hex
+# `ByteToHex` — Byte в HEX
 
 ## Синтаксис
 
@@ -16,20 +20,21 @@ function ByteToHex(Value: Byte): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `Byte` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `Byte` | Значение |
 
 ## Описание
 
-Возвращает hex-строку для значения `Byte`.
+Возвращает HEX-строку для значения `Byte`.
 
-> **Особенности:** Возвращает hex-строку фиксированной ширины 2 символа.
+> **Особенности:** Возвращает HEX-строку фиксированной ширины 2 символа.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(ByteToHex(255)); // Byte -> hex (ширина 2)
+  DebugLog(ByteToHex(255)); // Byte -> HEX (ширина 2)
+                            // FF
 end
 ```
 
@@ -41,7 +46,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="wordtohex"></a>
 
-# `WordToHex` — Word в hex
+# `WordToHex` — Word в HEX
 
 ## Синтаксис
 
@@ -53,20 +58,21 @@ function WordToHex(Value: Word): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `Word` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `Word` | Значение |
 
 ## Описание
 
-Возвращает hex-строку для значения `Word`.
+Возвращает HEX-строку для значения `Word`.
 
-> **Особенности:** Возвращает hex-строку фиксированной ширины 4 символа.
+> **Особенности:** Возвращает HEX-строку фиксированной ширины 4 символа.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(WordToHex(65535)); // Word -> hex (ширина 4)
+  DebugLog(WordToHex(65535)); // Word -> HEX (ширина 4)
+                              // FFFF
 end
 ```
 
@@ -78,7 +84,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="inttohex"></a>
 
-# `IntToHex` — Integer в hex
+# `IntToHex` — Integer в HEX
 
 ## Синтаксис
 
@@ -90,20 +96,21 @@ function IntToHex(Value: Integer): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `Integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `Integer` | Значение |
 
 ## Описание
 
-Возвращает hex-строку для значения `Integer`.
+Возвращает HEX-строку для значения `Integer`.
 
-> **Особенности:** Возвращает hex-строку фиксированной ширины 8 символов.
+> **Особенности:** Возвращает HEX-строку фиксированной ширины 8 символов.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(IntToHex(1)); // Integer -> hex (ширина 8)
+  DebugLog(IntToHex(1)); // Integer -> HEX (ширина 8)
+                         // 00000001
 end
 ```
 
@@ -115,7 +122,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="int64tohex"></a>
 
-# `Int64ToHex` — Int64 в hex
+# `Int64ToHex` — Int64 в HEX
 
 ## Синтаксис
 
@@ -127,20 +134,21 @@ function Int64ToHex(Value: Int64): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `Int64` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `Int64` | Значение |
 
 ## Описание
 
-Возвращает hex-строку для значения `Int64`.
+Возвращает HEX-строку для значения `Int64`.
 
-> **Особенности:** Возвращает hex-строку фиксированной ширины 16 символов.
+> **Особенности:** Возвращает HEX-строку фиксированной ширины 16 символов.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(Int64ToHex(1)); // Int64 -> hex (ширина 16)
+  DebugLog(Int64ToHex(1)); // Int64 -> HEX (ширина 16)
+                           // 0000000000000001
 end
 ```
 
@@ -152,7 +160,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="doubletohex"></a>
 
-# `DoubleToHex` — Double в hex
+# `DoubleToHex` — Double в HEX
 
 ## Синтаксис
 
@@ -164,20 +172,21 @@ function DoubleToHex(Value: Double): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `Double` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `Double` | Значение |
 
 ## Описание
 
-Возвращает hex-представление значения `Double`.
+Возвращает HEX-представление значения `Double`.
 
-> **Особенности:** Преобразует `Double` в hex-строку.
+> **Особенности:** Преобразует `Double` в HEX-строку фиксированной ширины в 16 символов.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(DoubleToHex(1.0)); // Double -> hex
+  DebugLog(DoubleToHex(1.0)); // Double -> HEX
+                              // 000000000000F03F
 end
 ```
 
@@ -189,7 +198,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="singletohex"></a>
 
-# `SingleToHex` — Single в hex
+# `SingleToHex` — Single в HEX
 
 ## Синтаксис
 
@@ -201,20 +210,21 @@ function SingleToHex(Value: Single): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `Single` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `Single` | Значение |
 
 ## Описание
 
-Возвращает hex-представление значения `Single`.
+Возвращает HEX-представление значения `Single`.
 
-> **Особенности:** Преобразует `Single` в hex-строку.
+> **Особенности:** Преобразует `Single` в HEX-строку фиксированной ширины в 8 символов.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(SingleToHex(1.0)); // Single -> hex
+  DebugLog(SingleToHex(1.0)); // Single -> HEX
+                              // 0000803F
 end
 ```
 
@@ -226,7 +236,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="hextobyte"></a>
 
-# `HexToByte` — Hex в Byte
+# `HexToByte` — HEX в Byte
 
 ## Синтаксис
 
@@ -238,20 +248,20 @@ function HexToByte(Value: String): byte
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `String` | HEX-строка |
 
 ## Описание
 
-Возвращает `Byte`, разобранный из hex-строки.
+Возвращает `Byte`, разобранный из HEX-строки.
 
-> **Особенности:** Преобразует hex-строку в `Byte`.
+> **Особенности:** Преобразует HEX-строку в `Byte`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(_ToStr(HexToByte('FF'))); // hex -> Byte
+  DebugLog(_ToStr(HexToByte('FF'))); // HEX -> Byte
 end
 ```
 
@@ -263,7 +273,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="hextoword"></a>
 
-# `HexToWord` — Hex в Word
+# `HexToWord` — HEX в Word
 
 ## Синтаксис
 
@@ -275,20 +285,20 @@ function HexToWord(Value: String): Integer
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `String` | HEX-строка |
 
 ## Описание
 
-Возвращает целое, разобранное из hex-строки.
+Возвращает целое, разобранное из HEX-строки.
 
-> **Особенности:** Преобразует hex-строку в целое (Word/Integer по RTTI).
+> **Особенности:** Преобразует HEX-строку в целое Word.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(_ToStr(HexToWord('FFFF'))); // hex -> Word
+  DebugLog(_ToStr(HexToWord('FFFF'))); // HEX -> Word
 end
 ```
 
@@ -300,32 +310,32 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="hextolongword"></a>
 
-# `HexToLongWord` — Hex в LongWord
+# `HexToLongWord` — HEX в LongWord
 
 ## Синтаксис
 
 ```pascal
-function HexToLongWord(Value: String): Word
+function HexToLongWord(Value: String): LongWord
 ```
 
 ## Параметры
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `String` | HEX-строка |
 
 ## Описание
 
-Возвращает LongWord, разобранный из hex-строки.
+Возвращает LongWord, разобранный из HEX-строки.
 
-> **Особенности:** Преобразует hex-строку в LongWord (сигнатура RTTI: Word).
+> **Особенности:** Преобразует HEX-строку в `LongWord`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(_ToStr(HexToLongWord('00000001'))); // hex -> LongWord
+  DebugLog(_ToStr(HexToLongWord('00000001'))); // HEX -> LongWord
 end
 ```
 
@@ -337,7 +347,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="hextoint"></a>
 
-# `HexToInt` — Hex в Integer
+# `HexToInt` — HEX в Integer
 
 ## Синтаксис
 
@@ -349,20 +359,20 @@ function HexToInt(Value: String): Integer
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `String` | HEX-строка |
 
 ## Описание
 
-Возвращает `Integer`, разобранный из hex-строки.
+Возвращает `Integer`, разобранный из HEX-строки.
 
-> **Особенности:** Преобразует hex-строку в `Integer`.
+> **Особенности:** Преобразует HEX-строку в `Integer`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(_ToStr(HexToInt('00000001'))); // hex -> Integer
+  DebugLog(_ToStr(HexToInt('00000001'))); // HEX -> Integer
 end
 ```
 
@@ -374,7 +384,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="hextoint64"></a>
 
-# `HexToInt64` — Hex в Int64
+# `HexToInt64` — HEX в Int64
 
 ## Синтаксис
 
@@ -386,20 +396,20 @@ function HexToInt64(Value: String): Int64
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `String` | HEX-строка |
 
 ## Описание
 
-Возвращает `Int64`, разобранный из hex-строки.
+Возвращает `Int64`, разобранный из HEX-строки.
 
-> **Особенности:** Преобразует hex-строку в `Int64`.
+> **Особенности:** Преобразует HEX-строку в `Int64`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(_ToStr(HexToInt64('0000000000000001'))); // hex -> Int64
+  DebugLog(_ToStr(HexToInt64('0000000000000001'))); // HEX -> Int64
 end
 ```
 
@@ -411,7 +421,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="hextodouble"></a>
 
-# `HexToDouble` — Hex в Double
+# `HexToDouble` — HEX в Double
 
 ## Синтаксис
 
@@ -423,20 +433,20 @@ function HexToDouble(Value: String): Double
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `String` | HEX-строка |
 
 ## Описание
 
-Возвращает `Double`, разобранный из hex-строки.
+Возвращает `Double`, разобранный из HEX-строки.
 
-> **Особенности:** Преобразует hex-строку в `Double`.
+> **Особенности:** Преобразует HEX-строку в `Double`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(_ToStr(HexToDouble(DoubleToHex(1.5)))); // hex -> Double
+  DebugLog(_ToStr(HexToDouble(DoubleToHex(1.5)))); // HEX -> Double
 end
 ```
 
@@ -448,7 +458,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="hextosingle"></a>
 
-# `HexToSingle` — Hex в Single
+# `HexToSingle` — HEX в Single
 
 ## Синтаксис
 
@@ -460,20 +470,20 @@ function HexToSingle(Value: String): Single
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `String` | HEX-строка |
 
 ## Описание
 
-Возвращает `Single`, разобранный из hex-строки.
+Возвращает `Single`, разобранный из HEX-строки.
 
-> **Особенности:** Преобразует hex-строку в `Single`.
+> **Особенности:** Преобразует HEX-строку в `Single`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  DebugLog(_ToStr(HexToSingle(SingleToHex(1.5)))); // hex -> Single
+  DebugLog(_ToStr(HexToSingle(SingleToHex(1.5)))); // HEX -> Single
 end
 ```
 
@@ -485,7 +495,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="strtohex"></a>
 
-# `StrToHex` — Преобразование строки в hex
+# `StrToHex` — Преобразование строки в HEX
 
 ## Синтаксис
 
@@ -497,12 +507,12 @@ function StrToHex(S: String; CodePage: Integer): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `S` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `CodePage` | `Integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `S` | `String` | Строка |
+| `CodePage` | `Integer` | Кодовая страница |
 
 ## Описание
 
-Возвращает hex-строку для текста с учётом кодовой страницы.
+Возвращает HEX-строку для текста с учётом кодовой страницы.
 
 > **Особенности:** Для заданной кодовой страницы используется `TSynAnsiConvert`.
 
@@ -511,7 +521,7 @@ function StrToHex(S: String; CodePage: Integer): String
 
 ```pascal
 begin
-  DebugLog(StrToHex('A', 1251)); // строка -> hex с кодовой страницей
+  DebugLog(StrToHex('A', 1251)); // строка -> HEX с кодовой страницей 1251
 end
 ```
 
@@ -523,7 +533,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="hextostr"></a>
 
-# `HexToStr` — Преобразование hex в строку
+# `HexToStr` — Преобразование HEX в строку
 
 ## Синтаксис
 
@@ -535,12 +545,12 @@ function HexToStr(Value: String; CodePage: Integer): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `CodePage` | `Integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `String` | HEX-строка |
+| `CodePage` | `Integer` | Кодовая страница |
 
 ## Описание
 
-Возвращает текст, восстановленный из hex-строки.
+Возвращает текст, восстановленный из HEX-строки.
 
 > **Особенности:** Для заданной кодовой страницы используется `TSynAnsiConvert`.
 
@@ -549,7 +559,7 @@ function HexToStr(Value: String; CodePage: Integer): String
 
 ```pascal
 begin
-  DebugLog(HexToStr(StrToHex('A', 1251), 1251)); // hex -> строка с кодовой страницей
+  DebugLog(HexToStr(StrToHex('A', 1251), 1251)); // HEX -> строка с кодовой страницей
 end
 ```
 
