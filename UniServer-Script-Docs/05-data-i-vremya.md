@@ -1,6 +1,11 @@
 # Дата и время
 
-Время в UniServer — сквозной контракт между плагинами, журналами и веб-страницами. Обменный текстовый формат — ISO 8601 (`Iso8601ToDateTime` / `DateTimeToIso8601`). Функции интервалов (`SecondsBetween`, `MillisecondsBetween` и др.) измеряют давность события — типичный приём при таймаутах (в ScriptsCraneScale: `MillisecondsBetween(GetVarModTime('CurrentState'), Now())`). `NowPrecise` / `NowUTCPrecise` дают текущее время с высокой точностью; семейство `Inc*` сдвигает метку на заданный шаг.
+Время в UniServer — сквозной контракт между плагинами, журналами и веб-страницами.
+Обменный текстовый формат — ISO 8601 (`Iso8601ToDateTime` / `DateTimeToIso8601`).
+Функции интервалов (`SecondsBetween`, `MillisecondsBetween` и др.) измеряют давность события — типичный приём 
+при таймаутах (в ScriptsCraneScale: `MillisecondsBetween(GetVarModTime('CurrentState'), Now())`).
+`NowPrecise` / `NowUTCPrecise` дают текущее время с высокой точностью;
+семейство `Inc*` сдвигает метку на заданный шаг.
 
 <a id="iso8601todatetime"></a>
 
@@ -16,7 +21,7 @@ function Iso8601ToDateTime(S: String): TDateTime
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `S` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `S` | `String` | Строка |
 
 ## Описание
 
@@ -29,9 +34,9 @@ function Iso8601ToDateTime(S: String): TDateTime
 
 ```pascal
 var
-  x: TDateTime;              // дата/время
+  x: TDateTime; // дата/время
 begin
-  x := Iso8601ToDateTime('2020-01-01T12:00:00'); // разобрать ISO8601
+  x := Iso8601ToDateTime('2020-01-01T12:00:00.000'); // разобрать ISO8601
 end
 ```
 
@@ -55,13 +60,13 @@ function DateTimeToIso8601(D: TDateTime): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `D` | `TDateTime` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `D` | `TDateTime` | Дата и время |
 
 ## Описание
 
 Возвращает строку ISO 8601 для переданного `TDateTime`.
 
-> **Особенности:** Преобразует `TDateTime` в строку ISO 8601.
+> **Особенности:** Преобразует `TDateTime` в строку ISO 8601, с миллисекундами.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -73,7 +78,8 @@ var
 begin
   x := NowPrecise;           // текущее время
   s := DateTimeToIso8601(x); // преобразовать в ISO8601
-  DebugLog(s);               // вывести строку
+  DebugLog(s);               // вывести строку:
+                             // 2026-12-03T11:28:26.541
 end
 ```
 
@@ -97,8 +103,8 @@ function SecondsBetween(Now, Then: TDateTime): Integer
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Now` | `TDateTime` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `Then` | `TDateTime` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Now` | `TDateTime` | Первая метка времени |
+| `Then` | `TDateTime` | Вторая метка времени |
 
 ## Описание
 
@@ -111,7 +117,7 @@ function SecondsBetween(Now, Then: TDateTime): Integer
 
 ```pascal
 var
-  x: TDateTime;              // опорная дата
+  x: TDateTime; // опорная дата
 begin
   x := Iso8601ToDateTime('2020-01-01T12:00:00'); // разобрать дату
   DebugLog(_ToStr(SecondsBetween(NowPrecise, x))); // разница в секундах
@@ -138,8 +144,8 @@ function MillisecondsBetween(Now, Then: TDateTime): Integer
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Now` | `TDateTime` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `Then` | `TDateTime` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Now` | `TDateTime` | Первая метка времени |
+| `Then` | `TDateTime` | Вторая метка времени |
 
 ## Описание
 
@@ -179,8 +185,8 @@ function MinutesBetween(Now, Then: TDateTime): Integer
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Now` | `TDateTime` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `Then` | `TDateTime` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Now` | `TDateTime` | Первая метка времени |
+| `Then` | `TDateTime` | Вторая метка времени |
 
 ## Описание
 
@@ -220,8 +226,8 @@ function HoursBetween(Now, Then: TDateTime): Integer
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Now` | `TDateTime` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `Then` | `TDateTime` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Now` | `TDateTime` | Первая метка времени |
+| `Then` | `TDateTime` | Вторая метка времени |
 
 ## Описание
 
@@ -331,8 +337,8 @@ function IncHour(const Value: TDateTime; const NumberOfHours: Integer): TDateTim
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `TDateTime` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `NumberOfHours` | `Integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `TDateTime` | Дата и время |
+| `NumberOfHours` | `Integer` | Количество часов |
 
 ## Описание
 
@@ -369,8 +375,8 @@ function IncDay(const Value: TDateTime; const NumberOfDays: Integer): TDateTime
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `TDateTime` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `NumberOfDays` | `Integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `TDateTime` | Дата и время |
+| `NumberOfDays` | `Integer` | Количество дней |
 
 ## Описание
 
@@ -400,21 +406,21 @@ _Источники сведений:_ `Материалы для докумен
 ## Синтаксис
 
 ```pascal
-function IncMinute(const Value: TDateTime; const NumberOfDays: Integer): TDateTime
+function IncMinute(const Value: TDateTime; const NumberOfMinutes: Integer): TDateTime
 ```
 
 ## Параметры
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `TDateTime` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `NumberOfDays` | `Integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `TDateTime` | Дата и время |
+| `NumberOfMinutes` | `Integer` | Количество минут |
 
 ## Описание
 
 Возвращает дату/время, сдвинутые на заданное число минут.
 
-> **Особенности:** Несмотря на имя RTTI-параметра `NumberOfDays`, реализация вызывает `DateUtils.IncMinute`.
+> **Особенности:** Сдвигает `TDateTime` на заданное число минут.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -438,21 +444,21 @@ _Источники сведений:_ `Материалы для докумен
 ## Синтаксис
 
 ```pascal
-function IncSecond(const Value: TDateTime; const NumberOfDays: Integer): TDateTime
+function IncSecond(const Value: TDateTime; const NumberOfSeconds: Integer): TDateTime
 ```
 
 ## Параметры
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `TDateTime` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `NumberOfDays` | `Integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `TDateTime` | Дата и время |
+| `NumberOfSeconds` | `Integer` | Количество секунд |
 
 ## Описание
 
 Возвращает дату/время, сдвинутые на заданное число секунд.
 
-> **Особенности:** Несмотря на имя RTTI-параметра `NumberOfDays`, реализация вызывает `DateUtils.IncSecond`.
+> **Особенности:** Сдвигает `TDateTime` на заданное число секунд.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -476,21 +482,21 @@ _Источники сведений:_ `Материалы для докумен
 ## Синтаксис
 
 ```pascal
-function IncMilliSecond(const Value: TDateTime; const NumberOfDays: Integer): TDateTime
+function IncMilliSecond(const Value: TDateTime; const NumberOfMilliSeconds: Integer): TDateTime
 ```
 
 ## Параметры
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `TDateTime` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
-| `NumberOfDays` | `Integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `Value` | `TDateTime` | Дата и время |
+| `NumberOfMilliSeconds` | `Integer` | Количество миллисекунд |
 
 ## Описание
 
 Возвращает дату/время, сдвинутые на заданное число миллисекунд.
 
-> **Особенности:** Несмотря на имя RTTI-параметра `NumberOfDays`, реализация вызывает `DateUtils.IncMilliSecond`.
+> **Особенности:** Сдвигает `TDateTime` на заданное число миллисекунд.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -521,7 +527,7 @@ function TicksPeriodToText(const ATicks: Integer): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `ATicks` | `Integer` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `ATicks` | `Integer` | Период |
 
 ## Описание
 
