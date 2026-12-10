@@ -296,7 +296,7 @@ function FormatUtf8(Fmt: String; Args: array of Variant): String
 
 ```pascal
 begin
-  DebugLog(FormatUtf8('%s', ['тест'])); // форматирование через FormatUtf8
+  DebugLog(FormatUtf8('% %', ['тест', 42])); // форматирование через FormatUtf8
 end
 ```
 
