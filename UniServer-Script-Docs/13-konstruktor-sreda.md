@@ -1,41 +1,51 @@
 # Конструктор. Переменные среды, дополнительные функции
 
-Среда Конструктора внедряет объекты и константы экземпляра плагина (`CoreConfig`, `Request`, `Response`, `PluginName`, `CurrentState` и др. — см. ниже): их не объявляют в списке глобалов SMC. Пользовательские глобальные переменные сценария читают и пишут через `GetVarValue` / `SetVarValue` (в production часто обращаются по имени напрямую: `Result_CURRENT_MASSA`, `modeAuto`). FSM: переходы `smt.*` только вычисляют следующее состояние (`Result := …`); эффекты — в `sme.*` / `cmd.*`. Метаданные изменений переменных — в разделе «Функции глобальных переменных».
+Среда Конструктора в каждый скрипт внедряет константы и переменные экземпляра плагина 
+(`PluginName`, `CurrentState` и др. — см. ниже): их не объявляют в списке глобальных переменных.
+Для скриптов веб-страниц среда Конструктора дополнительно внедряет объекты
+`CoreConfig`, `Request`, `Response`.
+Пользовательские глобальные переменные скрипты читают и пишут через `GetVarValue` / `SetVarValue`
+(а также часто обращаются по имени напрямую: `Result_CURRENT_MASSA`, `modeAuto`).
+Конечный автомат: переходы `smt.*` только вычисляют следующее состояние (`Result := …`);
+эффекты — в `sme.*` / `cmd.*`.
+Метаданные изменений переменных — в разделе «Конструктор. Функции глобальных переменных».
 
 ## Глобальные переменные среды Конструктора
 
-По уточнению тимлида, в скриптах Конструктора среда автоматически предоставляет объекты и константы экземпляра плагина. Их **не объявляют** в списке пользовательских глобалов SMC — они уже есть в контексте выполнения.
+В скриптах Конструктора среда автоматически предоставляет объекты и константы экземпляра плагина.
+Их **не объявляют** в списке пользовательских глобальных перемнных — они уже есть в контексте выполнения.
 
 | Имя | Тип / вид | Назначение |
 |-----|-----------|------------|
-| `CoreConfig` | `TICoreConfig` | Конфигурация ядра: пути, `Values[...]`, метаданные сообщений |
-| `Request` | `TIWebServerRequest` | Текущий HTTP-запрос (в web-скриптах страниц) |
-| `Response` | `TIWebServerResponse` | Формирование HTTP-ответа (`ReturnPage`, `ReturnText`, …) |
-| `PluginIndex` | индекс экземпляра | Номер/индекс плагина в среде Конструктора |
-| `PluginName` | имя экземпляра | Имя плагина; основа для имён сообщений (`PluginName + '.Command'`) и ключей конфига |
-| `PluginCaption` | отображаемое имя | Подпись плагина (в т.ч. для scope шаблонов) |
-| `CurrentState` | состояние FSM | Текущее состояние машины состояний сценария |
-| `CurrentStateCaption` | подпись состояния | Отображаемое имя текущего состояния |
+| `CoreConfig` | `ICoreConfig` | Конфигурация ядра: пути, `Values[...]`, метаданные сообщений (в скриптах веб-страниц) |
+| `Request` | `IWebServerRequest` | Текущий HTTP-запрос (в скриптах веб-страниц) |
+| `Response` | `IWebServerResponse` | Формирование HTTP-ответа (в скриптах веб-страниц) |
+| `PluginIndex` | `Integer` | Номер плагина; `1` для AutoScale1, `2` для AutoScale2 и т.д. |
+| `PluginName` | `String` | Имя плагина; основа для имён сообщений (`PluginName + '.Command'`) и параметров конфигурации |
+| `PluginCaption` | `String` | Отображаемое имя плагина (в т.ч. для шаблонов веб-страниц) |
+| `CurrentState` | `String` | Текущее состояние конечного автомата |
+| `CurrentStateCaption` | `String` | Отображаемое имя для текущего состояния |
 
-Ниже — подробности методов объектов среды `CoreConfig`, `Request` и `Response` (сигнатуры RTTI / TLB, поведение по PluginAPI_desc и production-скриптам).
+Ниже — подробности методов объектов среды `CoreConfig`, `Request` и `Response`.
 
 **Примеры из production-скриптов:**
 
 ```pascal
-// Имя команды и конфиг от экземпляра плагина
+// Имя параметра конфигурации от экземпляра плагина
 Result_OBJECT_NAME := GetConfigValue(PluginName + '.ObjectName');
+// Имя команды от экземпляра плагина
 LMsg := NewMessage(PluginName + '.GetParameters', Null);
 
 // Запись настройки через объект среды
 CoreConfig.Values[LOpts.Value(i).FullName] := LNewValue;
 
-// Веб-страница: scope + ответ
+// Веб-страница из шаблона
 LScope.PluginIndex := PluginIndex;
 LScope.PluginName := PluginName;
 LScope.PluginCaption := PluginCaption;
 Response.ReturnPage('Control', LScope);
 
-// Условие по состоянию FSM
+// Условие по состоянию конечного автомата
 if CurrentState = 'ReadyWeighing' then
   ...
 ```
@@ -45,13 +55,13 @@ _Источник:_ уточнение тимлида (глобальные пе
 
 <a id="coreconfig"></a>
 
-## `CoreConfig` (`TICoreConfig`)
+## `CoreConfig`
 
-Глобальный объект среды `CoreConfig` (`TICoreConfig`): пути сервера/плагина, словарь параметров `Values` / `Defaults`, метаданные сообщений. В web-скриптах и обработчиках к нему обращаются напрямую (по TLB / `fsCoreScript.pas` / Scripts*).
+Глобальный объект среды `CoreConfig` (`ICoreConfig`): пути сервера/плагина, словарь параметров `Values` / `Defaults`, метаданные сообщений. В web-страницах к нему обращаются напрямую.
 
 <a id="ticoreconfig-binpath"></a>
 
-# `CoreConfig.BinPath` — Каталог двоичных файлов сервера
+# `CoreConfig.BinPath` — Каталог исполняемых файлов сервера
 
 ## Синтаксис
 
@@ -65,17 +75,17 @@ _Параметры отсутствуют._
 
 ## Описание
 
-Возвращает значение типа `String`. Каталог двоичных файлов сервера.
+Возвращает значение типа `String`. Каталог исполняемых файлов сервера.
 
-> **Особенности:** Свойство `ICoreConfig.BinPath` (по TLB).
+> **Особенности:** Свойство `ICoreConfig.BinPath`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TICoreConfig.BinPath` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.BinPath));
+  // Чтение свойства ICoreConfig.BinPath у объекта интерфейса (см. сведения выше).
+  DebugLog(CoreConfig.BinPath);
 end
 ```
 
@@ -103,15 +113,15 @@ _Параметры отсутствуют._
 
 Возвращает значение типа `String`. Каталог данных сервера.
 
-> **Особенности:** Свойство `ICoreConfig.DataPath` (по TLB).
+> **Особенности:** Свойство `ICoreConfig.DataPath`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TICoreConfig.DataPath` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.DataPath));
+  // Чтение свойства ICoreConfig.DataPath у объекта интерфейса (см. сведения выше).
+  DebugLog(CoreConfig.DataPath);
 end
 ```
 
@@ -123,7 +133,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="ticoreconfig-defaults"></a>
 
-# `CoreConfig.Defaults` — Значение конфигурации по умолчанию
+# `CoreConfig.Defaults` — Значение параметра конфигурации по умолчанию
 
 ## Синтаксис
 
@@ -135,21 +145,21 @@ property Defaults[Name: String]: String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Name` | `String` | имя параметра конфигурации (по TLB `Defaults[Index]`) |
+| `Name` | `String` | Имя параметра конфигурации |
 
 ## Описание
 
 Возвращает значение типа `String`. Значение конфигурации по умолчанию.
 
-> **Особенности:** Индексное свойство `Defaults[Name]` — значение по умолчанию для параметра (по TLB).
+> **Особенности:** Индексное свойство `Defaults[Name]` — значение по умолчанию для параметра с именем `Name`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TICoreConfig.Defaults` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.Defaults));
+  // Чтение свойства ICoreConfig.Defaults у объекта интерфейса (см. сведения выше).
+  DebugLog(CoreConfig.Defaults['Core.Language']);
 end
 ```
 
@@ -161,7 +171,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="ticoreconfig-logpath"></a>
 
-# `CoreConfig.LogPath` — Каталог журналов
+# `CoreConfig.LogPath` — Каталог логов
 
 ## Синтаксис
 
@@ -175,17 +185,17 @@ _Параметры отсутствуют._
 
 ## Описание
 
-Возвращает значение типа `String`. Каталог журналов.
+Возвращает значение типа `String`. Каталог логов.
 
-> **Особенности:** Свойство `ICoreConfig.LogPath` (по TLB).
+> **Особенности:** Свойство `ICoreConfig.LogPath.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TICoreConfig.LogPath` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.LogPath));
+  // Чтение свойства ICoreConfig.LogPath у объекта интерфейса (см. сведения выше).
+  DebugLog(CoreConfig.LogPath);
 end
 ```
 
@@ -213,15 +223,15 @@ _Параметры отсутствуют._
 
 Возвращает значение типа `Boolean`. Подробный режим логирования.
 
-> **Особенности:** Свойство `ICoreConfig.LogVerbose` (по TLB); в скриптовой обёртке читается как Boolean (`fsCoreScript.pas`).
+> **Особенности:** Свойство `ICoreConfig.LogVerbose`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TICoreConfig.LogVerbose` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.LogVerbose));
+  // Чтение свойства ICoreConfig.LogVerbose у объекта интерфейса (см. сведения выше).
+  DebugLog(_ToStr(CoreConfig.LogVerbose));
 end
 ```
 
@@ -233,34 +243,34 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="ticoreconfig-msgfortype"></a>
 
-# `CoreConfig.MsgForType` — Имя сообщения по типу содержимого
+# `CoreConfig.MsgForType` — Имена сообщений по типу содержимого
 
 ## Синтаксис
 
 ```pascal
-property MsgForType[Name: String; Value: Variant]: String
+property MsgForType[Name: String; IsCommand: Variant]: String
 ```
 
 ## Параметры
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Name` | `String` | тип содержимого / ключ сопоставления (в TLB параметр `ContentType`) |
-| `Value` | `Variant` | признак команды (`IsCommand` в TLB) |
+| `Name` | `String` | Тип данных сообщения, например `application/flag-bool` |
+| `IsCommand` | `Variant` | Признак команды (`True`, `False` или `Unassigned` если не важно) |
 
 ## Описание
 
-Возвращает значение типа `String`. Имя сообщения по типу содержимого.
+Возвращает значение типа `String`. JSON-массив с описаниями сообщений вида `["n":"Core.ConfigReset (Выполнен сброс конфигурации)","v":"Core.ConfigReset"]`.
 
-> **Особенности:** Индексное свойство `MsgForType[ContentType, IsCommand]` (по TLB).
+> **Особенности:** Индексное свойство `MsgForType[ContentType, IsCommand]`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TICoreConfig.MsgForType` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.MsgForType));
+  // Чтение свойства ICoreConfig.MsgForType у объекта интерфейса (см. сведения выше).
+  DebugLog(CoreConfig.MsgForType['application/flag-bool', False]);
 end
 ```
 
@@ -284,21 +294,32 @@ property MsgInfo[Name: String]: String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Name` | `String` | имя сообщения (по TLB `MsgInfo[MsgName]`) |
+| `Name` | `String` | Имя сообщения |
 
 ## Описание
 
-Возвращает значение типа `String`. Описание сообщения.
+Возвращает значение типа `String`. JSON-объект с описанием сообщения.
 
-> **Особенности:** Индексное свойство `MsgInfo[MsgName]` — информация о сообщении; изменение связано с системным `Core.MsgInfoChanged` (по TLB / PluginAPI_desc.odt).
+```json
+{
+  "MsgName": "Core.ConfigReset",
+  "ContentType": "application/flag-bool",
+  "Description": "Выполнен сброс конфигурации",
+  "IsCommand": false,
+  "IsRemote": false,
+  "IsPlugin": false
+}
+```
+
+> **Особенности:** Индексное свойство `MsgInfo[MsgName]` — информация о сообщении; при изменении отправляется системное сообщение `Core.MsgInfoChanged`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TICoreConfig.MsgInfo` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.MsgInfo));
+  // Чтение свойства ICoreConfig.MsgInfo у объекта интерфейса (см. сведения выше).
+  DebugLog(CoreConfig.MsgInfo['Core.ConfigReset']);
 end
 ```
 
@@ -324,17 +345,17 @@ _Параметры отсутствуют._
 
 ## Описание
 
-Возвращает значение типа `String`. Сводная информация о сообщениях.
+Возвращает значение типа `String`. JSON-массив с информацией о сообщениях.
 
-> **Особенности:** Свойство `MsgInfos` (по TLB).
+> **Особенности:** Свойство `MsgInfos`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TICoreConfig.MsgInfos` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.MsgInfos));
+  // Чтение свойства ICoreConfig.MsgInfos у объекта интерфейса (см. сведения выше).
+  DebugLog(CoreConfig.MsgInfos);
 end
 ```
 
@@ -360,17 +381,17 @@ _Параметры отсутствуют._
 
 ## Описание
 
-Возвращает значение типа `Variant`. Имена сообщений.
+Возвращает значение типа `Variant`. Массив имен сообщений.
 
-> **Особенности:** Свойство `MsgNames` — перечень имён сообщений (по TLB).
+> **Особенности:** Свойство `MsgNames` — перечень имён сообщений.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TICoreConfig.MsgNames` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.MsgNames));
+  // Чтение свойства ICoreConfig.MsgNames у объекта интерфейса (см. сведения выше).
+  DebugLog(_ToStr(CoreConfig.MsgNames));
 end
 ```
 
@@ -398,15 +419,15 @@ _Параметры отсутствуют._
 
 Возвращает значение типа `String`. Каталог текущего плагина.
 
-> **Особенности:** Свойство `MyPath`; от него разрешаются относительные пути файловых функций скрипта (по TLB / `fsCoreScript.pas`).
+> **Особенности:** Свойство `MyPath`; от него разрешаются относительные пути файловых функций скрипта.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TICoreConfig.MyPath` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.MyPath));
+  // Чтение свойства ICoreConfig.MyPath у объекта интерфейса (см. сведения выше).
+  DebugLog(CoreConfig.MyPath);
 end
 ```
 
@@ -418,33 +439,33 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="ticoreconfig-pluginoptsdocjson"></a>
 
-# `CoreConfig.PluginOptsDocJson` — JSON-описание опций плагина
+# `CoreConfig.PluginOptsDocJson` — JSON-объект с описанием параметров конфигурации плагина
 
 ## Синтаксис
 
 ```pascal
-property PluginOptsDocJson[Name: String]: String
+property PluginOptsDocJson[PluginName: String]: String
 ```
 
 ## Параметры
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Name` | `String` | <span style="color:#b00020;font-weight:bold;background:#fff3cd;padding:2px 6px;">⚠ ТРЕБУЕТСЯ ДОПОЛНЕНИЕ</span> |
+| `PluginName` | `String` | Имя плагина |
 
 ## Описание
 
-Возвращает значение типа `String`. JSON-описание опций плагина.
+Возвращает значение типа `String`. JSON-объект с описанием параметров конфигурации плагина.
 
-> **Особенности:** Индексное свойство `PluginOptsDocJson[PluginName]` (по TLB).
+> **Особенности:** Индексное свойство `PluginOptsDocJson[PluginName]`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TICoreConfig.PluginOptsDocJson` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.PluginOptsDocJson));
+  // Чтение свойства ICoreConfig.PluginOptsDocJson у объекта интерфейса (см. сведения выше).
+  DebugLog(CoreConfig.PluginOptsDocJson['AutoScale1']);
 end
 ```
 
@@ -472,15 +493,15 @@ _Параметры отсутствуют._
 
 Возвращает значение типа `String`. Каталог плагинов.
 
-> **Особенности:** Свойство `ICoreConfig.PluginPath` (по TLB).
+> **Особенности:** Свойство `ICoreConfig.PluginPath`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TICoreConfig.PluginPath` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.PluginPath));
+  // Чтение свойства ICoreConfig.PluginPath у объекта интерфейса (см. сведения выше).
+  DebugLog(CoreConfig.PluginPath);
 end
 ```
 
@@ -506,17 +527,17 @@ _Параметры отсутствуют._
 
 ## Описание
 
-Возвращает значение типа `Variant`. Роли сервера.
+Возвращает значение типа `Variant`. Массив ролей сервера.
 
-> **Особенности:** Свойство `Roles` (по TLB).
+> **Особенности:** Свойство `Roles`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TICoreConfig.Roles` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.Roles));
+  // Чтение свойства ICoreConfig.Roles у объекта интерфейса (см. сведения выше).
+  DebugLog(_ToStr(CoreConfig.Roles));
 end
 ```
 
@@ -542,17 +563,17 @@ _Параметры отсутствуют._
 
 ## Описание
 
-Возвращает значение типа `String`. Адрес сервера.
+Возвращает значение типа `String`. Адрес сервера из файла конфигурации `EventServer.ini`.
 
-> **Особенности:** Свойство `ServerAddr` (по TLB).
+> **Особенности:** Свойство `ServerAddr`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TICoreConfig.ServerAddr` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.ServerAddr));
+  // Чтение свойства ICoreConfig.ServerAddr у объекта интерфейса (см. сведения выше).
+  DebugLog(CoreConfig.ServerAddr);
 end
 ```
 
@@ -578,17 +599,17 @@ _Параметры отсутствуют._
 
 ## Описание
 
-Возвращает значение типа `Integer`. Порт сервера.
+Возвращает значение типа `Integer`. Порт сервера из файла конфигурации `EventServer.ini`.
 
-> **Особенности:** Свойство `ServerPort` (по TLB); в COM — Integer.
+> **Особенности:** Свойство `ServerPort`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TICoreConfig.ServerPort` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.ServerPort));
+  // Чтение свойства ICoreConfig.ServerPort у объекта интерфейса (см. сведения выше).
+  DebugLog(_ToStr(CoreConfig.ServerPort));
 end
 ```
 
@@ -616,15 +637,15 @@ _Параметры отсутствуют._
 
 Возвращает значение типа `String`. Базовый URL сервера.
 
-> **Особенности:** Свойство `URL` (по TLB).
+> **Особенности:** Свойство `URL`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TICoreConfig.URL` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.URL));
+  // Чтение свойства ICoreConfig.URL у объекта интерфейса (см. сведения выше).
+  DebugLog(CoreConfig.URL);
 end
 ```
 
@@ -648,21 +669,21 @@ property Values[Name: String]: String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Name` | `String` | имя параметра конфигурации (по TLB `Values[Index]`) |
+| `Name` | `String` | Имя параметра конфигурации |
 
 ## Описание
 
 Возвращает значение типа `String`. Значение параметра конфигурации.
 
-> **Особенности:** Индексное свойство `Values[Name]` — чтение/запись параметра конфигурации. Глобальные `GetConfig*` читают тот же слой через `CoreConfig.Values` (по TLB / `fsCoreScript.pas` / `functions.txt`).
+> **Особенности:** Индексное свойство `Values[Name]` — чтение/запись параметра конфигурации. Глобальные `GetConfig*` читают тот же слой через `CoreConfig.Values`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TICoreConfig.Values` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.Values));
+  // Чтение свойства ICoreConfig.Values у объекта интерфейса (см. сведения выше).
+  DebugLog(CoreConfig.Values['Core.Language']);
 end
 ```
 
@@ -674,13 +695,13 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="request"></a>
 
-## `Request` (`TIWebServerRequest`)
+## `Request`
 
-Глобальный объект среды `Request` (`TIWebServerRequest`): текущий HTTP-запрос страницы плагина. Доступен в web-скриптах (`web.*`). Параметры формы/query — через `Input` / `InputStr` / `InputArr` (по PluginAPI_desc.odt / TLB / Scripts*).
+Глобальный объект среды `Request` (`IWebServerRequest`): текущий HTTP-запрос страницы плагина. Доступен в web-скриптах (`web.*`). Параметры формы/запроса — через `Input` / `InputStr` / `InputArr`.
 
 <a id="tiwebserverrequest-cookie"></a>
 
-# `Request.Cookie` — Cookie запроса
+# `Request.Cookie` — Получить cookie запроса
 
 ## Синтаксис
 
@@ -692,22 +713,22 @@ function Cookie(Name: String): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Name` | `String` | имя cookie запроса (по PluginAPI_desc.odt / TLB) |
+| `Name` | `String` | Имя cookie запроса |
 
 ## Описание
 
 Возвращает значение типа `String`. Cookie запроса.
 
-> **Особенности:** Чтение cookie по имени (по PluginAPI_desc.odt / TLB).
+> **Особенности:** Чтение cookie по имени.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 var
-  r: Variant;
+  c: String;
 begin
-  // r := Obj.Cookie(...); // см. параметры и сведения выше
+  c := Request.Cookie('id'); // см. параметры и сведения выше
 end
 ```
 
@@ -719,7 +740,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="tiwebserverrequest-header"></a>
 
-# `Request.Header` — Заголовок запроса
+# `Request.Header` — Получить заголовок запроса
 
 ## Синтаксис
 
@@ -731,22 +752,22 @@ function Header(Name: String): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Name` | `String` | имя HTTP-заголовка запроса (по PluginAPI_desc.odt / TLB) |
+| `Name` | `String` | Имя HTTP-заголовка запроса |
 
 ## Описание
 
 Возвращает значение типа `String`. Заголовок запроса.
 
-> **Особенности:** Чтение HTTP-заголовка по имени (по PluginAPI_desc.odt / TLB).
+> **Особенности:** Чтение HTTP-заголовка по имени.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 var
-  r: Variant;
+  h: String;
 begin
-  // r := Obj.Header(...); // см. параметры и сведения выше
+  h := Request.Header('Authorization'); // см. параметры и сведения выше
 end
 ```
 
@@ -758,7 +779,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="tiwebserverrequest-input"></a>
 
-# `Request.Input` — Параметр запроса
+# `Request.Input` — Получить параметр запроса
 
 ## Синтаксис
 
@@ -770,13 +791,13 @@ function Input(Name: String): Variant
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Name` | `String` | имя параметра запроса (по PluginAPI_desc.odt / TLB) |
+| `Name` | `String` | Имя параметра запроса |
 
 ## Описание
 
 Возвращает значение типа `Variant`. Параметр запроса.
 
-> **Особенности:** Параметр HTTP-запроса по имени (`OleVariant`) (по PluginAPI_desc.odt / TLB).
+> **Особенности:** Параметр HTTP-запроса по имени (`Variant`).
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -785,7 +806,7 @@ function Input(Name: String): Variant
 var
   r: Variant;
 begin
-  // r := Obj.Input(...); // см. параметры и сведения выше
+  r := Request.Input('Enable'); // см. параметры и сведения выше
 end
 ```
 
@@ -809,13 +830,13 @@ function InputArr(Name: String): Variant
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Name` | `String` | имя параметра-массива запроса (по TLB) |
+| `Name` | `String` | Имя параметра запроса |
 
 ## Описание
 
 Возвращает значение типа `Variant`. Параметр-массив.
 
-> **Особенности:** Параметр запроса как массив значений (по TLB).
+> **Особенности:** Параметр запроса как массив значений.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -824,7 +845,7 @@ function InputArr(Name: String): Variant
 var
   r: Variant;
 begin
-  // r := Obj.InputArr(...); // см. параметры и сведения выше
+  r := Request.InputArr('Options'); // см. параметры и сведения выше
 end
 ```
 
@@ -848,22 +869,22 @@ function InputStr(Name: String): String
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Name` | `String` | имя строкового параметра запроса (по TLB) |
+| `Name` | `String` | Имя параметра запроса |
 
 ## Описание
 
 Возвращает значение типа `String`. Строковый параметр.
 
-> **Особенности:** Параметр запроса как строка (по TLB).
+> **Особенности:** Параметр запроса как строка.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 var
-  r: Variant;
+  r: String;
 begin
-  // r := Obj.InputStr(...); // см. параметры и сведения выше
+  r := Obj.InputStr('Caption'); // см. параметры и сведения выше
 end
 ```
 
@@ -875,7 +896,7 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="tiwebserverrequest-tojson"></a>
 
-# `Request.ToJson` — JSON запроса
+# `Request.ToJson` — JSON-объект с параметрами запроса
 
 ## Синтаксис
 
@@ -889,18 +910,18 @@ _Параметры отсутствуют._
 
 ## Описание
 
-Возвращает значение типа `String`. JSON запроса.
+Возвращает значение типа `String`. JSON-объект с параметрами запроса.
 
-> **Особенности:** Вызывает `IWebServerRequest.ToJSON` (по TLB / `fsCoreScript.pas`).
+> **Особенности:** Вызывает `IWebServerRequest.ToJSON`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 var
-  r: Variant;
+  r: String;
 begin
-  // r := Obj.ToJson(...); // см. параметры и сведения выше
+  r := Request.ToJson(); // см. параметры и сведения выше
 end
 ```
 
@@ -912,12 +933,12 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="tiwebserverrequest-currentuser"></a>
 
-# `Request.CurrentUser` — Текущий пользователь
+# `Request.CurrentUser` — Текущий авторизованный пользователь
 
 ## Синтаксис
 
 ```pascal
-property CurrentUser: TIUser
+property CurrentUser: IUser
 ```
 
 ## Параметры
@@ -926,17 +947,17 @@ _Параметры отсутствуют._
 
 ## Описание
 
-Возвращает значение типа `TIUser`. Текущий пользователь.
+Возвращает значение типа `IUser`. Текущий пользователь.
 
-> **Особенности:** Пользователь сессии / авторизации запроса; используется в проверках доступа (по PluginAPI_desc.odt / TLB).
+> **Особенности:** Пользователь сессии / авторизации запроса; используется в проверках доступа.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TIWebServerRequest.CurrentUser` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.CurrentUser));
+  // Чтение свойства IWebServerRequest.CurrentUser у объекта интерфейса (см. сведения выше).
+  DebugLog(Request.CurrentUser.Name);
 end
 ```
 
@@ -964,15 +985,15 @@ _Параметры отсутствуют._
 
 Возвращает значение типа `String`. HTTP-метод.
 
-> **Особенности:** Метод запроса (GET, POST, …) (по TLB).
+> **Особенности:** Метод запроса (GET, POST, …).
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TIWebServerRequest.Method` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.Method));
+  // Чтение свойства IWebServerRequest.Method у объекта интерфейса (см. сведения выше).
+  DebugLog(Request.Method);
 end
 ```
 
@@ -1000,15 +1021,15 @@ _Параметры отсутствуют._
 
 Возвращает значение типа `String`. Имя страницы.
 
-> **Особенности:** Имя зарегистрированной страницы плагина (по TLB).
+> **Особенности:** Имя зарегистрированной страницы плагина.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TIWebServerRequest.Page` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.Page));
+  // Чтение свойства IWebServerRequest.Page у объекта интерфейса (см. сведения выше).
+  DebugLog(Request.Page);
 end
 ```
 
@@ -1036,15 +1057,15 @@ _Параметры отсутствуют._
 
 Возвращает значение типа `String`. URI запроса.
 
-> **Особенности:** URI входящего запроса (по TLB).
+> **Особенности:** URI входящего запроса.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TIWebServerRequest.URI` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.URI));
+  // Чтение свойства TIWebServerRequest.URI у объекта интерфейса (см. сведения выше).
+  DebugLog(Request.URI);
 end
 ```
 
@@ -1056,9 +1077,9 @@ _Источники сведений:_ `Материалы для докумен
 
 <a id="response"></a>
 
-## `Response` (`TIWebServerResponse`)
+## `Response`
 
-Глобальный объект среды `Response` (`TIWebServerResponse`): формирование HTTP-ответа. `ReturnPage` строит HTML по шаблону из `Views` плагина; `ReturnText` / `ReturnError` / `ReturnBlob` — текстовый, ошибочный и двоичный ответы (по PluginAPI_desc.odt / TLB / Scripts*).
+Глобальный объект среды `Response` (`IWebServerResponse`): формирование HTTP-ответа. `ReturnPage` строит HTML по шаблону из `Views` плагина; `ReturnText` / `ReturnError` / `ReturnBlob` — текстовый, ошибочный и двоичный ответы.
 
 <a id="tiwebserverresponse-redirect"></a>
 
@@ -1074,20 +1095,20 @@ procedure Redirect(PageName: String)
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `PageName` | `String` | имя страницы для перенаправления (по TLB / RTTI) |
+| `PageName` | `String` | Имя страницы для перенаправления |
 
 ## Описание
 
 Перенаправление.
 
-> **Особенности:** Перенаправление на указанную страницу (по TLB / RTTI).
+> **Особенности:** Перенаправление на указанную страницу.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Obj.Redirect(...); // см. параметры и сведения выше
+  Response.Redirect('Default'); // см. параметры и сведения выше
 end
 ```
 
@@ -1111,21 +1132,24 @@ procedure ReturnBlob(Blob: Variant; Status: Integer)
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Blob` | `Variant` | двоичное тело ответа (скрипковый аналог ReturnData, по PluginAPI_desc.odt / RTTI) |
-| `Status` | `Integer` | HTTP-статус (по RTTI) |
+| `Blob` | `Variant` | Блоб с данными ответа (`IBlob`) |
+| `Status` | `Integer` | HTTP-статус |
 
 ## Описание
 
 Двоичный ответ.
 
-> **Особенности:** Отдаёт двоичные данные с HTTP-статусом; скриптовый аналог COM-метода `ReturnData` (по PluginAPI_desc.odt / RTTI).
+> **Особенности:** Отдаёт двоичные данные с HTTP-статусом; скриптовый аналог метода `ReturnData`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
+var
+  PHOTO1: Variant;
 begin
-  // Obj.ReturnBlob(...); // см. параметры и сведения выше
+  PHOTO1 := GetBlob(TrafficJournalName, Result_DocId, 'PHOTO1');
+  Response.ReturnBlob(PHOTO1, 200); // см. параметры и сведения выше
 end
 ```
 
@@ -1149,14 +1173,14 @@ procedure ReturnError(Text: String; Status: Integer)
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Text` | `String` | текст ошибки; страница строится по шаблону Error.html (по PluginAPI_desc.odt) |
-| `Status` | `Integer` | HTTP-статус (по RTTI) |
+| `Text` | `String` | Описание ошибки; страница строится по шаблону `Error.html` |
+| `Status` | `Integer` | HTTP-статус |
 
 ## Описание
 
 Страница ошибки.
 
-> **Особенности:** Формирует страницу ошибки по шаблону `Error.html` внутри общего каркаса сайта (по PluginAPI_desc.odt).
+> **Особенности:** Формирует страницу ошибки по шаблону `Error.html` внутри общего каркаса сайта.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -1187,14 +1211,14 @@ procedure ReturnPage(Name: String; InputJSON: Variant)
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Name` | `String` | имя HTML-шаблона в папке Views плагина (по PluginAPI_desc.odt) |
-| `InputJSON` | `Variant` | данные для шаблона основной части страницы (по PluginAPI_desc.odt) |
+| `Name` | `String` | Имя HTML-шаблона в папке Views плагина |
+| `InputJSON` | `Variant` | Данные для шаблона основной части страницы |
 
 ## Описание
 
 Ответ HTML-страницей.
 
-> **Особенности:** Строит страницу по шаблону из папки `Views` плагина и встраивает в основной шаблон сайта; параметры передаются в шаблон (по PluginAPI_desc.odt). В шаблоне можно подключать partials, например `{{>header}}`.
+> **Особенности:** Строит страницу по шаблону из папки `Views` плагина и встраивает в основной шаблон сайта; параметры передаются в шаблон. В шаблоне можно подключать partials, например `{{>header}}`.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -1226,15 +1250,15 @@ procedure ReturnText(Text, ContentType: String; Status: Integer)
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Text` | `String` | полный текст ответа (по PluginAPI_desc.odt) |
-| `ContentType` | `String` | тип содержимого (по PluginAPI_desc.odt) |
-| `Status` | `Integer` | HTTP-статус (по PluginAPI_desc.odt) |
+| `Text` | `String` | Текст ответа |
+| `ContentType` | `String` | Тип содержимого; например `text/plain` или `application/json` |
+| `Status` | `Integer` | HTTP-статус |
 
 ## Описание
 
 Текстовый HTTP-ответ.
 
-> **Особенности:** Задаёт полный текст ответа, Content-Type и HTTP-статус (по PluginAPI_desc.odt). Текстовые ответы и шаблоны ожидаются в UTF-8.
+> **Особенности:** Задаёт полный текст ответа, Content-Type и HTTP-статус. Текстовые ответы и шаблоны ожидаются в UTF-8.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
@@ -1265,22 +1289,22 @@ procedure SetCookie(Name, Value: String; Expires: TDateTime)
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Name` | `String` | имя cookie (по TLB) |
-| `Value` | `String` | значение cookie (по TLB) |
-| `Expires` | `TDateTime` | срок действия cookie (по TLB) |
+| `Name` | `String` | Имя cookie |
+| `Value` | `String` | Значение cookie |
+| `Expires` | `TDateTime` | Срок действия cookie; если не нужно, то `0` |
 
 ## Описание
 
 Установка cookie.
 
-> **Особенности:** Задаёт cookie ответа с сроком действия (по TLB).
+> **Особенности:** Задаёт cookie ответа, опционально со сроком действия.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Obj.SetCookie(...); // см. параметры и сведения выше
+  Response.SetCookie('id', 'ABC', 0); // см. параметры и сведения выше
 end
 ```
 
@@ -1304,20 +1328,20 @@ procedure SetHeader(Value: String)
 
 | Параметр | Тип | Описание |
 |:--|:--|:--|
-| `Value` | `String` | строка HTTP-заголовка ответа (по TLB) |
+| `Value` | `String` | Строка HTTP-заголовка ответа |
 
 ## Описание
 
 Установка заголовка.
 
-> **Особенности:** Добавляет/задаёт заголовок HTTP-ответа (по TLB).
+> **Особенности:** Добавляет/задаёт заголовок HTTP-ответа.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Obj.SetHeader(...); // см. параметры и сведения выше
+  Response.SetHeader('Content-Disposition: attachment; filename=data.json'); // см. параметры и сведения выше
 end
 ```
 
@@ -1345,15 +1369,24 @@ _Параметры отсутствуют._
 
 Возвращает значение типа `Integer`. Флаги кэширования ответа.
 
-> **Особенности:** Соответствует `WebPageOptionsType` / флагам вроде `WebPageCacheControlNoCache`, `WebPageCacheControlAgeDay` и др. (по PluginAPI_desc.odt / TLB).
+```pascal
+WebPageCacheControlNoETag = $00001000;
+WebPageCacheControlNoCache = $00002000;
+WebPageCacheControlPrivate = $00004000;
+WebPageCacheControlAgeMinute = $00010000;
+WebPageCacheControlAgeHour = $00020000;
+WebPageCacheControlAgeDay = $00030000;
+WebPageCacheControlAgeWeek = $00040000;
+```
+
+> **Особенности:** Соответствует `WebPageOptionsType` / флагам вроде `WebPageCacheControlNoCache`, `WebPageCacheControlAgeDay` и др.
 
 <details>
 <summary><strong>Пример реализации</strong></summary>
 
 ```pascal
 begin
-  // Чтение свойства `TIWebServerResponse.CacheControl` у объекта интерфейса (см. сведения выше).
-  // DebugLog(_ToStr(Obj.CacheControl));
+  Response.CacheControl := $00002000; // WebPageCacheControlNoCache
 end
 ```
 
